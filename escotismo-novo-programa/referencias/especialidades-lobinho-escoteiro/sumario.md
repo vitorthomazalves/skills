@@ -1,0 +1,211 @@
+# Guia de Especialidades – Ramos Lobinho e Escoteiro v1.2
+
+Arquivo original: `Guia_de_especialidades_ramos_lobinho_e_escoteiro_v1.2.pdf`
+
+## Partes
+
+- `parte-01.md` — páginas do PDF 1 a 95
+- `parte-02.md` — páginas do PDF 96 a 213
+- `parte-03.md` — páginas do PDF 214 a 331
+- `parte-04.md` — páginas do PDF 332 a 432
+- `parte-05.md` — páginas do PDF 433 a 450
+
+## Sumário (números de página impressos no documento; podem diferir um pouco da numeração do PDF)
+
+- Mensagem da DEN — p. 5
+- As Especialidades — p. 15
+- As Formas de Conquistar uma Especialidade — p. 19
+- A Especialidade é Acompanhada pelo Examinador — p. 21
+- Aeronáutica — p. 24
+- Administração — p. 26
+- Arquitetura e Urbanismo — p. 28
+- Arte Digital — p. 30
+- Artes Visuais — p. 32
+- Artesanato — p. 34
+- Astronomia — p. 36
+- Biblioteconomia — p. 38
+- Cartografia — p. 40
+- Comédia — p. 42
+- Comunicações — p. 44
+- Confeitaria — p. 46
+- Construção Civil — p. 48
+- Costura e Estilismo — p. 50
+- Criptografia — p. 52
+- Culinária — p. 54
+- Design de Interiores — p. 56
+- E-sports — p. 58
+- Educação Financeira — p. 60
+- Empreendedorismo — p. 62
+- Encadernação — p. 64
+- Etiqueta — p. 66
+- Fiscalização de Pátio de Aeródromo — p. 68
+- Fotografia — p. 70
+- GPS — p. 72
+- Grafite — p. 74
+- HQ — p. 76
+- Informática — p. 78
+- Jornalismo — p. 80
+- Manicure — p. 82
+- Manutenção Elétrica — p. 84
+- Maquete — p. 86
+- Marcenaria — p. 88
+- Marinharia — p. 90
+- Matemática — p. 92
+- Mecânica de Automóveis — p. 94
+- Oratória — p. 96
+- Pintura — p. 98
+- Planador — p. 100
+- Plastimodelismo — p. 102
+- Prevenção De Incêndio — p. 104
+- Produção Gráfica — p. 106
+- Programação — p. 108
+- Propaganda e Marketing — p. 110
+- Química — p. 112
+- Radioamadorismo — p. 114
+- Radioescuta — p. 116
+- Redes de Computadores — p. 118
+- Reparos Domésticos — p. 120
+- Robótica — p. 122
+- Segurança no Trânsito — p. 124
+- Simulação Aérea — p. 126
+- Sinalização — p. 128
+- Vendas — p. 130
+- Videomaker — p. 132
+- Web Design — p. 134
+- Acampamento — p. 138
+- Agricultura — p. 140
+- Animais Peçonhentos e Venenosos — p. 142
+- Aquarismo — p. 144
+- Aquicultura — p. 146
+- Biologia — p. 148
+- Botânica — p. 150
+- Corrida de Orientação — p. 152
+- Cuidados com Animais de Estimação — p. 154
+- Culinária Mateira — p. 156
+- Energia — p. 158
+- Entomologia — p. 160
+- Escalada — p. 162
+- Espeleoturismo — p. 164
+- Excursões — p. 166
+- Ferramentas de Corte — p. 168
+- Geologia — p. 170
+- Horticultura — p. 172
+- Jardinagem e Paisagismo — p. 174
+- Meliponicultura — p. 176
+- Meteorologia — p. 178
+- Microbiologia — p. 180
+- Montanhismo — p. 182
+- Mountain Bike — p. 184
+- Oceanologia — p. 186
+- Pesca — p. 188
+- Pioneiria — p. 190
+- Rastreamento — p. 192
+- Sobrevivência — p. 194
+- Zoologia — p. 196
+- Anime — p. 200
+- Arqueologia — p. 202
+- Arte da Marinharia — p. 204
+- Artes Cênicas — p. 206
+- Brasilidades — p. 208
+- Capoeira — p. 210
+- Civilizações da Antiguidade — p. 212
+- Cosplay — p. 214
+- Culinária Típica — p. 216
+- Danças Folclóricas — p. 218
+- Defesa Civil — p. 220
+- Escotismo Mundial — p. 222
+- Fogo de Conselho — p. 224
+- Genealogia — p. 226
+- Geografia — p. 228
+- História Aeroespacial — p. 230
+- História da Aviação — p. 232
+- História Brasileira — p. 234
+- História da Arte — p. 236
+- História do Escotismo — p. 238
+- História Local — p. 240
+- História Marítima — p. 242
+- História Mundial — p. 244
+- Inclusão — p. 246
+- Informações Turísticas — p. 248
+- Libras — p. 250
+- Línguas — p. 252
+- Literatura — p. 254
+- Mitologias — p. 256
+- Museologia — p. 258
+- Origami — p. 260
+- Paleontologia — p. 262
+- Paz e Justiça — p. 264
+- Poesia — p. 266
+- Prevenção de Fake News — p. 268
+- Tradições dos Povos Originários — p. 270
+- Aeromodelismo — p. 274
+- Anatomia Humana — p. 276
+- Artes Marciais — p. 278
+- Babá — p. 280
+- Canoagem — p. 282
+- Canto — p. 284
+- Ciclismo — p. 286
+- Coleções — p. 288
+- Corrida de Rua — p. 290
+- Cubo Mágico — p. 292
+- Cuidados Bucais — p. 294
+- Cuidados com Idosos — p. 296
+- Culinária Vegetariana — p. 298
+- Dança — p. 300
+- Desportos Inclusivos — p. 302
+- Esportes de Quadra — p. 304
+- Expressão Musical — p. 306
+- Futebol — p. 308
+- Ginásticas — p. 310
+- Hipismo — p. 312
+- Ioiô — p. 314
+- Jogos de Cartas Colecionáveis — p. 316
+- Jogos de Tabuleiro — p. 318
+- Mágica e Ilusionismo — p. 320
+- Maquiagem — p. 322
+- Mergulho — p. 324
+- Natação — p. 326
+- Nutrição — p. 328
+- Patinação — p. 330
+- Pipas — p. 332
+- Plantas Medicinais — p. 334
+- Prevenção Ao Bullying — p. 336
+- Prevenção Aos Vícios — p. 338
+- Prevenção em Saúde — p. 340
+- Primeiros Socorros — p. 342
+- Quebra-cabeças — p. 346
+- Remo — p. 348
+- RPG — p. 350
+- Salvamento — p. 352
+- Segurança — p. 354
+- Segurança e Emergência Náutica — p. 356
+- Skateboard — p. 358
+- Slackline — p. 360
+- Técnicas Verticais — p. 362
+- Tênis — p. 364
+- Tênis de Mesa — p. 366
+- Tiro com Arco — p. 368
+- Triatlo — p. 370
+- Vela — p. 372
+- Vigilância Epidemiológica — p. 374
+- Xadrez — p. 376
+- Yoga — p. 378
+- Insígnias de Interesse Especial e Insígnias Globais — p. 382
+- Distintivo Mensageiros da Paz — p. 383
+- Tribo da Terra — p. 386
+- RAMO LOBINHO Insígnia Campeões da Natureza — p. 390
+- Insígnia Reduzir, Reciclar e Reutilizar — p. 394
+- Insígnia Escoteiros Pela Energia Solar — p. 397
+- Insígnia do Aprender — p. 400
+- Insígnia da Boa Ação — p. 402
+- Insígnia do Cone Sul — p. 405
+- Insígnia da Lusofonia — p. 408
+- RAMO ESCOTEIRO Insígnia Campeões da Natureza — p. 412
+- Insígnia Reduzir, Reciclar e Reutilizar — p. 416
+- Insígnia Escoteiros Pela Energia Solar — p. 420
+- Insígnia do Aprender — p. 423
+- Insígnia da Ação Comunitária — p. 426
+- Insígnia do Cone Sul — p. 428
+- Insígnia da Lusofonia — p. 432
+- Insígnia da Modalidade do Ar - Aviador — p. 438
+- Insígnia da Modalidade do Mar - Grumete — p. 442
