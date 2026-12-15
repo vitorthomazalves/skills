@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>[Título do erro]</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm 18mm 18mm; }
+  :root { --acc: #b4461b; --acc-soft: #fdf3ec; --err: #c0392b; --err-soft: #fdf0ef; --dark: #3a4150; --txt: #1f2328; --muted: #5b6270; --line: #e2e4e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--txt); font: 10pt/1.6 Inter, Arial, Helvetica, sans-serif; }
+  .page { min-height: 257mm; display: flex; flex-direction: column; }
+  .content { flex: 1; }
+  .head { background: var(--acc-soft); border-top: 3pt solid var(--acc); border-bottom: 1pt solid #f0d9c8; padding: 12pt 14pt 12pt; }
+  .kicker { font: 700 7.5pt/1 Inter, Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+  h1 { font: 700 19pt/1.2 Inter, Arial, sans-serif; margin: 8pt 0 10pt; }
+  .facts { display: flex; border: 1pt solid #ecd3c1; background: #fff; font-size: 8.5pt; }
+  .facts div { padding: 5pt 9pt; border-right: 1pt solid #ecd3c1; } .facts div:last-child { border-right: 0; }
+  .facts div:nth-child(2) { flex: 1; }
+  h2 { font: 700 12pt/1.3 Inter, Arial, sans-serif; color: var(--acc); margin: 16pt 0 6pt; }
+  p { margin: 0 0 8pt; }
+  code, .mono { font-family: "JetBrains Mono", Consolas, "Courier New", monospace; font-size: 8.8pt; font-weight: 700; }
+  .error { background: var(--err-soft); border-left: 3pt solid var(--err); color: var(--err); font: 8.8pt/1.6 "JetBrains Mono", Consolas, monospace; padding: 9pt 12pt; margin: 8pt 0 10pt; white-space: pre-wrap; }
+  ol { margin: 0; padding-left: 16pt; } ol > li { margin-bottom: 5pt; }
+  ul.cen { list-style: circle; padding-left: 16pt; margin: 4pt 0; } ul.cen li { margin-bottom: 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6pt 0 8pt; }
+  th { text-align: left; background: var(--dark); color: #fff; font-weight: 600; padding: 6pt 8pt; }
+  td { padding: 6pt 8pt; border-bottom: 1pt solid var(--line); }
+  td:first-child { font-weight: 600; }
+  .footer { display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: 1pt solid var(--line); padding-top: 6pt; margin-top: 18pt; }
+</style>
+</head>
+<body><div class="page"><div class="content">
+
+  <div class="head">
+    <div class="kicker">Base de Conhecimento • Diagnóstico e Resolução</div>
+    <h1>[Título curto do erro]</h1>
+    <div class="facts">
+      <div><b>Código:</b> <code>[ERR-XXX-000]</code></div>
+      <div><b>Componente:</b> [Módulo / rotina]</div>
+      <div><b>Severidade:</b> [Baixa / Média / Alta]</div>
+    </div>
+  </div>
+
+  <h2>1. Sintoma Observado</h2>
+  <p>[O que o usuário estava fazendo e o que acontece. Termina apresentando a mensagem:]</p>
+  <div class="error">[Mensagem de erro exatamente como aparece na tela]</div>
+
+  <h2>2. Causa Raiz</h2>
+  <p>[Por que acontece. Nomes de campos e parâmetros em <b>negrito</b>.]</p>
+
+  <h2>3. Procedimento de Resolução</h2>
+  <ol>
+    <li>Acesse o menu <b>[Menu] &gt; [Submenu] &gt; [Tela]</b>.</li>
+    <li>[Ação], na aba <b>[Aba]</b>.</li>
+    <li>Inspecione os valores do bloco <b>[Bloco]</b>:
+      <table>
+        <tr><th>Campo de Configuração</th><th>Valor Exemplo</th><th>Critério de Verificação</th></tr>
+        <tr><td>[Campo]</td><td><code>[valor]</code></td><td>[O que conferir]</td></tr>
+        <tr><td>[Campo]</td><td><code>[valor]</code></td><td>[O que conferir]</td></tr>
+      </table>
+    </li>
+    <li><b>Aplique a ação corretiva conforme o diagnóstico:</b>
+      <ul class="cen">
+        <li><i>Cenário A ([situação]):</i> [ação].</li>
+        <li><i>Cenário B ([situação]):</i> [ação].</li>
+      </ul>
+    </li>
+    <li>Clique em <b>[Botão]</b> e reprocesse em <b>[Tela]</b>.</li>
+  </ol>
+
+</div>
+<div class="footer"><span>Suporte Técnico [Empresa] • Artigo [KB-000]</span><span>Página 1 de 1</span></div>
+</div></body>
+</html>

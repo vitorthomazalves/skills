@@ -6,6 +6,7 @@ Skills do Claude criadas por Vitor Alves.
 |---|---|
 | [vista-em-corte](vista-em-corte/) | Gera no Canva uma imagem realista em corte (cutaway) de um objeto e escreve a descrição técnica dos componentes internos. |
 | [escotismo-novo-programa](escotismo-novo-programa/) | Base de consulta do Novo Programa Educativo dos Escoteiros do Brasil (manuais do escotista, guias do jovem e guias de especialidades). |
+| [documentacao-tecnica](documentacao-tecnica/) | Padrão de documentação técnica em 4 modelos (Release Notes, Troubleshooting, API e Manual do Usuário), com templates HTML e geração de PDF. |
 
 ## Como instalar
 

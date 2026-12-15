@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>[Nome da API / Webhook]</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm 18mm 18mm; }
+  :root { --acc: #0f766e; --acc-soft: #e6f4f2; --dark: #1c2127; --code-bg: #f6f8fa; --txt: #1f2328; --muted: #5b6270; --line: #e2e4e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--txt); font: 10pt/1.6 Inter, Arial, Helvetica, sans-serif; }
+  .page { min-height: 257mm; display: flex; flex-direction: column; }
+  .content { flex: 1; }
+  .mono, code, pre { font-family: "JetBrains Mono", Consolas, "Courier New", monospace; }
+  .head { background: var(--dark); color: #fff; border-top: 3pt solid var(--acc); padding: 12pt 14pt; }
+  .head .top { display: flex; justify-content: space-between; font: 7.5pt/1 "JetBrains Mono", Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #5eead4; }
+  h1 { font: 700 18pt/1.2 Inter, Arial, sans-serif; margin: 8pt 0 8pt; }
+  .endpoint { background: #2a313a; padding: 5pt 9pt; font: 8.8pt "JetBrains Mono", Consolas, monospace; }
+  .endpoint b { color: #5eead4; margin-right: 6pt; }
+  h2 { font: 700 11pt/1.3 Inter, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--acc); border-bottom: 1.5pt solid var(--dark); padding-bottom: 3pt; margin: 16pt 0 7pt; }
+  p { margin: 0 0 8pt; }
+  code { color: var(--acc); font-weight: 700; font-size: 8.8pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  table.kv td { border: 1pt solid var(--line); padding: 6pt 9pt; vertical-align: top; }
+  table.kv td:first-child { width: 120pt; background: var(--code-bg); font-weight: 600; }
+  table.grid th { background: var(--acc); color: #fff; text-align: left; padding: 6pt 8pt; font-weight: 600; }
+  table.grid td { padding: 5pt 8pt; border-bottom: 1pt solid var(--line); }
+  table.grid td:first-child { font-weight: 600; }
+  pre { background: var(--code-bg); border-left: 3pt solid var(--acc); padding: 9pt 12pt; font-size: 8.3pt; line-height: 1.5; margin: 0 0 8pt; white-space: pre-wrap; }
+  .footer { display: flex; justify-content: space-between; font: 7.5pt "JetBrains Mono", Consolas, monospace; color: var(--muted); border-top: 1pt solid var(--line); padding-top: 6pt; margin-top: 18pt; }
+</style>
+</head>
+<body><div class="page"><div class="content">
+
+  <div class="head">
+    <div class="top"><span>Serviço: [nome-do-servico]</span><span>Protocolo: [REST / JSON • Autenticação]</span></div>
+    <h1>[Nome da API / Webhook]</h1>
+    <div class="endpoint"><b>[POST]</b>[https://host/caminho/do/endpoint]</div>
+  </div>
+
+  <h2>1. Propósito da Integração</h2>
+  <p>[Para que serve, quem consome e quando é disparado. Status e valores técnicos em <code>monoespaçado</code>.]</p>
+
+  <h2>2. Especificação Técnica do Endpoint</h2>
+  <table class="kv">
+    <tr><td>Protocolo e Timeout</td><td>[Regra, ex.: responder <code>200 OK</code> em até <b>5 segundos</b>.]</td></tr>
+    <tr><td>Content-Type</td><td><code>application/json; charset=utf-8</code></td></tr>
+    <tr><td>Header de Segurança</td><td><code>[X-Header]</code> — [como é gerado / validado].</td></tr>
+  </table>
+
+  <h2>3. Payload de Exemplo ([EVENTO])</h2>
+<pre>{
+  "event_id": "[...]",
+  "event_type": "[...]",
+  "data": { }
+}</pre>
+
+  <h2>4. [Política de Retentativas / Códigos de Retorno]</h2>
+  <p>[Frase de contexto da tabela.]</p>
+  <table class="grid">
+    <tr><th>[Coluna 1]</th><th>[Coluna 2]</th><th>[Coluna 3]</th></tr>
+    <tr><td>[...]</td><td>[...]</td><td>[...]</td></tr>
+  </table>
+
+</div>
+<div class="footer"><span>API Reference • [nome-do-servico]</span><span>Página 1 de 1</span></div>
+</div></body>
+</html>

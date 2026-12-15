@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Notas de Lançamento — Versão [X.Y.Z]</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm 18mm 18mm; }
+  :root { --acc: #2b2f7a; --acc-soft: #eef0fa; --txt: #1f2328; --muted: #5b6270; --line: #d9dce3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--txt); font: 10.5pt/1.6 Georgia, "Source Serif 4", "Times New Roman", serif; }
+  .page { min-height: 257mm; display: flex; flex-direction: column; }
+  .content { flex: 1; }
+  .kicker { font: 600 8pt/1 Inter, Arial, Helvetica, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); padding-bottom: 6pt; border-bottom: 2.5pt solid var(--acc); }
+  h1 { font: 700 22pt/1.2 Georgia, "Source Serif 4", serif; color: var(--acc); margin: 10pt 0 3pt; }
+  .meta { font: 8.5pt/1.4 Inter, Arial, sans-serif; color: var(--muted); margin-bottom: 14pt; }
+  .summary { font-style: italic; border-left: 3pt solid var(--acc); padding: 2pt 0 2pt 12pt; margin: 0 0 16pt; color: #3a3f4a; }
+  h2 { font: 700 11pt/1.3 Inter, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--acc); border-bottom: 1pt solid var(--line); padding-bottom: 4pt; margin: 18pt 0 8pt; }
+  ul { margin: 0; padding-left: 14pt; } li { margin-bottom: 6pt; }
+  li b { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font: 8.5pt/1.5 Inter, Arial, sans-serif; }
+  th { text-align: left; background: var(--acc-soft); color: var(--acc); font-weight: 600; padding: 6pt 8pt; border-bottom: 1.5pt solid var(--acc); }
+  td { padding: 7pt 8pt; border-bottom: 1pt solid var(--line); vertical-align: top; }
+  td.ref { width: 90pt; white-space: nowrap; font: 700 8.5pt "JetBrains Mono", Consolas, "Courier New", monospace; color: var(--acc); }
+  .footer { display: flex; justify-content: space-between; font: 7.5pt Inter, Arial, sans-serif; color: var(--muted); border-top: 1pt solid var(--line); padding-top: 6pt; margin-top: 18pt; }
+</style>
+</head>
+<body><div class="page"><div class="content">
+
+  <div class="kicker">Boletim de Atualização de Produto • [Produto]</div>
+  <h1>Notas de Lançamento — Versão [X.Y.Z]</h1>
+  <div class="meta">Data de Liberação: [DD de Mês de AAAA] &nbsp;|&nbsp; Classificação: [Atualização Funcional / Fiscal / Corretiva]</div>
+
+  <p class="summary">[Resumo em 1–3 linhas do que a versão traz de mais relevante.]</p>
+
+  <h2>1. Novas Funcionalidades (Features)</h2>
+  <ul>
+    <li><b>[Nome da funcionalidade]:</b> [O que faz, para quem e onde. Nomes de telas/apps em <i>itálico</i>.]</li>
+    <li><b>[Nome da funcionalidade]:</b> [Descrição.]</li>
+  </ul>
+
+  <h2>2. Melhorias de Desempenho e Usabilidade</h2>
+  <ul>
+    <li><b>[Rotina/relatório]:</b> [Melhoria, com número em <b>negrito</b> quando houver, ex.: reduzido em <b>65%</b>.]</li>
+  </ul>
+
+  <h2>3. Correções de Estabilidade (Bug Fixes)</h2>
+  <table>
+    <tr><th>Referência</th><th>Descrição da Correção Aplicada</th></tr>
+    <tr><td class="ref">[TICKET-0000]</td><td>[Corrigido um comportamento em que… / Resolvida a falha de…]</td></tr>
+    <tr><td class="ref">[TICKET-0001]</td><td>[Descrição.]</td></tr>
+  </table>
+
+</div>
+<div class="footer"><span>[Produto] • Release Notes v[X.Y.Z]</span><span>Página 1 de 1</span></div>
+</div></body>
+</html>
