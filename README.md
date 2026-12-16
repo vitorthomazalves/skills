@@ -8,6 +8,8 @@ Skills do Claude criadas por Vitor Alves.
 | [escotismo-novo-programa](escotismo-novo-programa/) | Base de consulta do Novo Programa Educativo dos Escoteiros do Brasil (manuais do escotista, guias do jovem e guias de especialidades). |
 | [documentacao-tecnica](documentacao-tecnica/) | Padrão de documentação técnica em 4 modelos (Release Notes, Troubleshooting, API e Manual do Usuário), com templates HTML e geração de PDF. |
 | [prompt-engineering-enxuto](prompt-engineering-enxuto/) | Escrever ou melhorar prompts e skills para uso no chat do Claude: estrutura em blocos, exemplos bons e ruins, modelo de resposta e divisão em etapas. |
+| [agentic-app-patterns-enxuto](agentic-app-patterns-enxuto/) | Projetar agentes que rodam no chat do Claude como skills: instruções, ferramentas, ciclo, limites e critério de parada. |
+| [agente-fechamento-do-dia](agente-fechamento-do-dia/) | Agente que confere os tickets do Movidesk contra o aponta, completa o que faltou, lança as horas no PSOffice e entrega o resumo do dia. |
 
 ## Como instalar
 
