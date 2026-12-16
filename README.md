@@ -10,6 +10,7 @@ Skills do Claude criadas por Vitor Alves.
 | [prompt-engineering-enxuto](prompt-engineering-enxuto/) | Escrever ou melhorar prompts e skills para uso no chat do Claude: estrutura em blocos, exemplos bons e ruins, modelo de resposta e divisão em etapas. |
 | [agentic-app-patterns-enxuto](agentic-app-patterns-enxuto/) | Projetar agentes que rodam no chat do Claude como skills: instruções, ferramentas, ciclo, limites e critério de parada. |
 | [agente-fechamento-do-dia](agente-fechamento-do-dia/) | Agente que confere os tickets do Movidesk contra o aponta, completa o que faltou, lança as horas no PSOffice e entrega o resumo do dia. |
+| [agente-triagem-tickets](agente-triagem-tickets/) | Agente de triagem de tickets do Movidesk: classifica, pesquisa a Base da Senior, sugere a resposta, atribui o analista pela tabela de encaminhamento e avisa o cliente. |
 
 ## Como instalar
 
