@@ -55,8 +55,7 @@ Regra de carga (valores iniciais; ajustar com o uso). "Em aberto" = tickets do a
 
 Expediente (horário de Brasília, seg a sex): **Anisio Junior das 09:30 às 18:30**; os demais **das 08:00 às 17:00**. Só recebe ticket quem estiver no expediente:
 - Se o indicado estiver fora do expediente, vai para o próximo indicado (substituto, terceiro) que esteja no expediente, pelo de menor carga.
-- Se nenhum indicado estiver no expediente, vai para o analista em expediente com menor carga.
-- Se ninguém estiver no expediente (antes das 8h ou depois das 18h30), segue o primário da tabela, que pega ao iniciar.
+- Se nenhum indicado da rota estiver no expediente (ex.: das 17h às 18h30, quando só o Anisio trabalha), fica com o **primário da tabela**, que pega no próximo expediente. Quem está trabalhando só recebe tickets das rotas em que é indicado.
 
 Analistas que podem receber tickets (nomes exatamente como no Movidesk): **Anisio Junior, Guilherme Girardi, Guilherme Justino, Gustavo Betarelli, Vitor Alves, Willian Parige.**
 Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".

@@ -179,14 +179,11 @@ def escolher_analista(rota, carga_fn, quando=None):
     nomes = [n for n in nomes if n in ativos]
     obs = f"; fora do expediente: {', '.join(fora)}" if fora else ""
     if not rota:
-        if ANALISTA_PADRAO in ativos:
-            return ANALISTA_PADRAO, "analista padrão (sem rota na tabela)"
-        nomes = []
+        return ANALISTA_PADRAO, "analista padrão (sem rota na tabela)" + ("" if ANALISTA_PADRAO in ativos else "; fora do expediente, pega ao iniciar")
     if not nomes:
-        cargas = {n: carga_fn(n) for n in ativos}
-        validos = {n: c for n, c in cargas.items() if c is not None} or {n: 0 for n in ativos}
-        n = min(validos, key=validos.get)
-        return n, f"em expediente com menor carga ({validos[n]}){obs}"
+        # nenhum indicado da rota está no expediente: fica com o primário, que pega no próximo expediente
+        # (quem está trabalhando só recebe tickets das rotas em que é indicado)
+        return rota["primario"], f"primário (indicados fora do expediente; pega no próximo expediente){obs}"
     if rota["confianca"] == "Dividida" or nomes[0] != rota["primario"]:
         cargas = {n: carga_fn(n) for n in nomes}
         validos = {n: c for n, c in cargas.items() if c is not None}
