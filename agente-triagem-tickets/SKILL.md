@@ -12,7 +12,7 @@ Projetado com a skill `agentic-app-patterns-enxuto`: padrão **lote item a item*
 ## Gatilho e entrada
 
 - **Um ticket:** "Café, faz a triagem do ticket #N".
-- **Fila:** "Café, faz a triagem dos tickets novos": todos os tickets da equipe com status **Novo** e sem responsável.
+- **Fila:** "Café, faz a triagem dos tickets novos": todos os tickets com status **Novo** (com ou sem responsável).
 - Versão programada: pasta `servidor/` (Python) no VPS Hostinger, a cada 15 min em dias úteis, com a API do Movidesk e a API do Claude. Mesmas regras; `MODO=teste` só gera relatório, `MODO=real` grava no Movidesk. Ver `servidor/README.md`.
 
 ## Ferramentas
@@ -23,7 +23,7 @@ Projetado com a skill `agentic-app-patterns-enxuto`: padrão **lote item a item*
 | Base de Conhecimento da Senior (suporte.senior.com.br/hc/pt-br) | Pesquisar causa e solução |
 | `referencias/encaminhamento.csv` | Tabela de encaminhamento (quem atende cada serviço) |
 
-Usuário que grava no Movidesk: **o do Vitor Alves** (por enquanto não há usuário próprio de triagem).
+Usuário que grava no Movidesk: **o do Vitor Alves** (por enquanto não há usuário próprio de triagem). Equipe usada ao atribuir: **Administradores**.
 
 ## Passo 1 — Ler o ticket (leitura)
 
@@ -98,7 +98,7 @@ Nesta ordem, conferindo cada gravação na tela ou na resposta da API:
 - **Nunca** enviar ao cliente a sugestão gerada pela IA: ela fica só na nota interna.
 - O comentário público é **sempre** o texto fixo do Passo 6.
 - **Nunca** fechar, resolver, cancelar ou mudar a categoria/serviço do ticket.
-- **Nunca** reatribuir ticket que já tem responsável.
+- **Nunca** reatribuir ticket que já tem responsável: nesses tickets (ex.: distribuição automática do Movidesk), gravar **só a nota interna**, indicando o responsável atual e quem a tabela indicaria, **sem comentário ao cliente**.
 - Ticket que não é de suporte (spam, resposta automática, e-mail de boas-vindas): não triar; listar no resumo para o Vitor decidir.
 
 ## Resumo final

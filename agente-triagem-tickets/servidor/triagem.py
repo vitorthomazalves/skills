@@ -7,7 +7,8 @@ Para cada ticket novo e sem responsável:
   5. grava nota interna + responsável + comentário público (só em MODO=real).
 
 Uso:  python3 triagem.py            (roda uma vez; o cron chama a cada 15 min)
-      python3 triagem.py --ticket N (só um ticket, sempre em modo teste)
+      python3 triagem.py --ticket N (só um ticket, em modo teste)
+      python3 triagem.py --ticket N --real (só um ticket, gravando no Movidesk)
 """
 import csv, datetime as dt, html, json, os, sys, traceback
 
@@ -182,7 +183,7 @@ def main():
     so_um = None
     if "--ticket" in sys.argv:
         so_um = int(sys.argv[sys.argv.index("--ticket") + 1])
-    modo = "teste" if so_um else MODO
+    modo = "real" if (so_um and "--real" in sys.argv) else ("teste" if so_um else MODO)
     tok, chave = CFG.get("MOVIDESK_TOKEN"), CFG.get("ANTHROPIC_API_KEY")
     if not tok or not chave:
         log("ERRO: MOVIDESK_TOKEN e ANTHROPIC_API_KEY precisam estar no arquivo .env")
@@ -203,8 +204,8 @@ def main():
         if not tickets:
             log(f"ticket {so_um} não está entre os novos das últimas {JANELA_HORAS}h")
             return 0
-    # no teste de um ticket só (--ticket N), triamos mesmo se já tiver responsável
-    fila = [t for t in tickets if (so_um or not t.get("owner")) and (so_um or t["id"] not in feitos)][:MAX_POR_EXECUCAO]
+    # tickets com responsável também entram: recebem só a nota interna
+    fila = [t for t in tickets if so_um or t["id"] not in feitos][:MAX_POR_EXECUCAO]
     log(f"{len(tickets)} tickets novos na janela; {len(fila)} para triar")
 
     cargas = {}
@@ -235,40 +236,58 @@ def main():
                 rot_ia = POR_AREA.get((clas.get("area") or "").lower())
                 if rot_ia and clas.get("seguranca") != "baixa":
                     rota, origem = rot_ia, "área deduzida pela IA"
-            nome, motivo = escolher_analista(rota, carga)
+            dono_atual = (t.get("owner") or {}).get("businessName")
+            if dono_atual:
+                nome, motivo = dono_atual, "responsável já definido no Movidesk"
+                sugerido = rota["primario"] if rota else ANALISTA_PADRAO
+            else:
+                nome, motivo = escolher_analista(rota, carga)
+                sugerido = None
             artigos = busca_senior(clas.get("termos_busca") or [dados["assunto"]])
             sugestao, _ = montar_resposta(chave, dados, clas, artigos)
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]
             cab = (f"TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
                    f"Serviço: {(rota or {}).get('area', 'não identificado')} ({origem}) | Tipo: {clas.get('tipo','')} | Urgência: {dados['urgencia']}\n"
                    + (f"Atenção: {clas['gravidade']}\n" if clas.get("gravidade") else "")
-                   + f"Encaminhado para: {nome} ({motivo}; confiança {(rota or {}).get('confianca', '-')})\n"
-                   f"Outros indicados: {', '.join(outros) or '-'}\n\n")
+                   + (f"Responsável atual: {nome} (a tabela indicaria {sugerido}; confiança {(rota or {}).get('confianca', '-')})\n" if dono_atual
+                      else f"Encaminhado para: {nome} ({motivo}; confiança {(rota or {}).get('confianca', '-')})\n")
+                   + f"Outros indicados: {', '.join(outros) or '-'}\n\n")
             nota = cab + sugestao
 
             if modo == "real":
                 autor_id = analistas[AUTOR]["id"]
-                corpo = {
-                    "ownerTeam": analistas[nome]["time"],
-                    "owner": {"id": analistas[nome]["id"]},
-                    "actions": [
-                        {"type": 1, "description": para_html(nota), "createdBy": {"id": autor_id}},
-                        {"type": 2, "description": MSG_CLIENTE.format(nome=html.escape(nome)), "createdBy": {"id": autor_id}},
-                    ],
-                }
-                antes = len((md.ticket(tid) or {}).get("actions") or [])
+                nota_acao = {"type": 1, "description": para_html(nota), "createdBy": {"id": autor_id}}
+                if dono_atual:
+                    corpo = {"actions": [nota_acao]}
+                    esperadas = 1
+                else:
+                    corpo = {
+                        "ownerTeam": analistas[nome]["time"],
+                        "owner": {"id": analistas[nome]["id"]},
+                        "actions": [nota_acao,
+                                    {"type": 2, "description": MSG_CLIENTE.format(nome=html.escape(nome)), "createdBy": {"id": autor_id}}],
+                    }
+                    esperadas = 2
+                antes_t = md.ticket(tid) or {}
+                antes = len(antes_t.get("actions") or [])
+                dono_antes = (antes_t.get("owner") or {}).get("id")
+                if not dono_atual and dono_antes:
+                    log(f"#{tid} ganhou responsável antes da gravação; só nota interna")
+                    corpo, esperadas = {"actions": [nota_acao]}, 1
                 gravou = True
                 md.atualizar(tid, corpo)
                 depois = md.ticket(tid) or {}
                 n_depois = len(depois.get("actions") or [])
                 dono = (depois.get("owner") or {}).get("id")
-                if n_depois < antes + 2 or dono != analistas[nome]["id"]:
+                if n_depois < antes + esperadas or ("owner" in corpo and dono != analistas[nome]["id"]):
                     raise RuntimeError(f"conferência falhou: ações {antes}->{n_depois}, responsável {dono}")
-                log(f"#{tid} triado -> {nome} ({motivo})")
+                log(f"#{tid} triado -> {nome} ({motivo})" + (" [só nota interna]" if esperadas == 1 else ""))
             else:
+                publico = ("(nenhum: ticket já tem responsável)" if dono_atual
+                           else MSG_CLIENTE.format(nome=nome).replace('<br>', chr(10)))
                 with open(ARQ_RELATORIO, "a", encoding="utf-8") as f:
                     f.write(f"\n===== #{tid} | {dados['cliente']} | {dados['assunto']}\n{nota}\n"
-                            f"--- comentário público que seria enviado:\n{MSG_CLIENTE.format(nome=nome).replace('<br>', chr(10))}\n")
+                            f"--- comentário público que seria enviado:\n{publico}\n")
                 log(f"#{tid} (teste) -> {nome} ({motivo}); ver relatorio_teste.txt")
             feitos.add(tid)
             erros_seguidos = 0
