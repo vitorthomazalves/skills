@@ -1,0 +1,109 @@
+area;nivel;tickets;primario;pct_primario;secundario;pct_secundario;terceiro;confianca
+MEGA › Atualização;Módulo;1175;Guilherme Justino;35;Vitor Alves;26;Guilherme Girardi;Dividida
+CLOUD › Acesso;Módulo;501;Guilherme Justino;74;Guilherme Girardi;19;Vitor Alves;Forte
+MEGA › TRIBUTOS › Reforma Tributária;Serviço;484;Guilherme Girardi;60;Gustavo Betarelli;20;Guilherme Justino;Forte
+MEGA › NFSe › Emissão da NFS-e;Serviço;400;Gustavo Betarelli;82;Anisio Junior;10;Guilherme Girardi;Forte
+MEGA › VENDAS › Documento de Venda;Serviço;390;Gustavo Betarelli;28;Guilherme Girardi;22;Vitor Alves;Dividida
+MEGA › VENDAS › Emissão de Nota Fiscal;Serviço;362;Gustavo Betarelli;34;Anisio Junior;25;Guilherme Girardi;Dividida
+MEGA › CUSTOMIZAÇÕES (demais serviços);Módulo;349;Willian Parige;63;Guilherme Girardi;23;Anisio Junior;Forte
+MEGA › MATERIAIS › Entrada de Documentos;Serviço;346;Vitor Alves;32;Gustavo Betarelli;22;Guilherme Girardi;Dividida
+MEGA › NFe › Emissão da NF-e;Serviço;323;Guilherme Girardi;58;Gustavo Betarelli;15;Vitor Alves;Forte
+CLOUD › Travamento;Módulo;259;Guilherme Justino;80;Guilherme Girardi;13;Vitor Alves;Forte
+MEGA › MATERIAIS (demais serviços);Módulo;233;Vitor Alves;42;Guilherme Girardi;19;Gustavo Betarelli;Moderada
+MEGA › NFe › NFe Comunicação - Envio/Retorno Xml;Serviço;231;Gustavo Betarelli;52;Anisio Junior;19;Vitor Alves;Forte
+MEGA;Módulo;213;Anisio Junior;62;Willian Parige;12;Vitor Alves;Forte
+MEGA › MEGA INTELLIGENCE › Mega Intelligence;Serviço;202;Willian Parige;51;Guilherme Justino;21;Anisio Junior;Forte
+MEGA › MANUFATURA › Ordem;Serviço;196;Vitor Alves;81;Willian Parige;10;Guilherme Girardi;Forte
+MEGA › MATERIAIS › Approvo;Serviço;173;Gustavo Betarelli;52;Guilherme Justino;36;Vitor Alves;Forte
+MEGA › VENDAS (demais serviços);Módulo;162;Vitor Alves;23;Anisio Junior;21;Guilherme Girardi;Dividida
+MEGA › VENDAS › Faturar Pedido;Serviço;159;Guilherme Girardi;30;Gustavo Betarelli;23;Anisio Junior;Dividida
+CLOUD › Outros;Módulo;145;Guilherme Justino;81;Vitor Alves;8;Guilherme Girardi;Forte
+MEGA › MATERIAIS › Gerenciamento de NF-e;Serviço;143;Gustavo Betarelli;40;Guilherme Girardi;24;Vitor Alves;Moderada
+MEGA › FINANCEIRO (demais serviços);Módulo;139;Anisio Junior;45;Guilherme Girardi;20;Guilherme Justino;Moderada
+MEGA › MANUFATURA (demais serviços);Módulo;138;Vitor Alves;49;Gustavo Betarelli;14;Guilherme Justino;Moderada
+MEGA › MATERIAIS › Pedidos de Compra;Serviço;133;Vitor Alves;35;Gustavo Betarelli;25;Guilherme Justino;Dividida
+SENIOR X;Módulo;133;Guilherme Justino;92;Guilherme Girardi;4;Anisio Junior;Forte
+MEGA › TRIBUTOS › cBenef;Serviço;132;Guilherme Girardi;53;Gustavo Betarelli;28;Anisio Junior;Forte
+MEGA › NFe › DANFE;Serviço;131;Guilherme Girardi;30;Vitor Alves;25;Gustavo Betarelli;Dividida
+MEGA › TRIBUTOS (demais serviços);Módulo;125;Guilherme Girardi;57;Guilherme Justino;10;Willian Parige;Forte
+MEGA › CONTABILIDADE › Integração Contabilidade;Serviço;123;Guilherme Girardi;52;Anisio Junior;20;Guilherme Justino;Forte
+CLOUD › Login de Usuário;Módulo;117;Guilherme Justino;91;Guilherme Girardi;8;Vitor Alves;Forte
+MEGA › CONTABILIDADE (demais serviços);Módulo;114;Guilherme Girardi;51;Anisio Junior;20;Vitor Alves;Forte
+MEGA › TRIBUTOS › Sped Fiscal ICMS/IPI;Serviço;114;Guilherme Girardi;75;Anisio Junior;10;Guilherme Justino;Forte
+HCM › Atualização;Módulo;111;Guilherme Justino;80;Guilherme Girardi;19;Gustavo Betarelli;Forte
+MEGA › MATERIAIS › Cotação;Serviço;108;Vitor Alves;34;Gustavo Betarelli;26;Guilherme Justino;Dividida
+CLOUD › FlowReset;Módulo;106;Guilherme Justino;95;Guilherme Girardi;4;Gustavo Betarelli;Forte
+MEGA › MATERIAIS › Relatórios;Serviço;104;Guilherme Girardi;35;Vitor Alves;25;Anisio Junior;Dividida
+MEGA › ROTINAS BÁSICAS › Perfil de Usuários/Segurança;Serviço;94;Guilherme Justino;43;Guilherme Girardi;22;Gustavo Betarelli;Moderada
+MEGA › TRIBUTOS › EFD Reinf;Serviço;87;Guilherme Girardi;66;Vitor Alves;20;Guilherme Justino;Forte
+ERP UAU › Configuração Geral;Módulo;85;Guilherme Justino;100;;0;;Forte
+MEGA › ROTINAS BÁSICAS (demais serviços);Módulo;84;Guilherme Justino;55;Guilherme Girardi;19;Vitor Alves;Forte
+MEGA › ROTINAS BÁSICAS › Acesso ao Mega;Serviço;81;Anisio Junior;80;Guilherme Justino;12;Guilherme Girardi;Forte
+MEGA › INTEGRADOR;Módulo;79;Guilherme Justino;42;Guilherme Girardi;20;Willian Parige;Moderada
+MEGA › CUSTO CONTÁBIL;Módulo;78;Vitor Alves;59;Guilherme Girardi;21;Anisio Junior;Forte
+MEGA › FINANCEIRO › Relatórios Gerais Financeiro;Serviço;75;Anisio Junior;31;Vitor Alves;23;Willian Parige;Dividida
+MEGA › FINANCEIRO › Contas a Receber;Serviço;74;Guilherme Girardi;34;Anisio Junior;26;Vitor Alves;Dividida
+MEGA › TRIBUTOS › Cálculo Imposto;Serviço;74;Guilherme Girardi;88;Anisio Junior;8;Vitor Alves;Forte
+MEGA › TRIBUTOS › Escrituração;Serviço;72;Guilherme Girardi;44;Gustavo Betarelli;19;Anisio Junior;Moderada
+MEGA › GLOBAL › Cadastros de Agentes;Serviço;71;Guilherme Girardi;32;Gustavo Betarelli;30;Vitor Alves;Dividida
+MEGA › MATERIAIS › Cadastro Itens;Serviço;70;Gustavo Betarelli;33;Vitor Alves;31;Guilherme Girardi;Dividida
+MEGA › MATERIAIS › Conhecimento de Fretes;Serviço;70;Vitor Alves;33;Gustavo Betarelli;23;Guilherme Girardi;Dividida
+MEGA › FINANCEIRO › Baixa no Contas a Pagar;Serviço;66;Anisio Junior;64;Guilherme Justino;18;Guilherme Girardi;Forte
+MEGA › FINANCEIRO › Contas a Pagar;Serviço;65;Anisio Junior;45;Guilherme Girardi;28;Guilherme Justino;Moderada
+MEGA › MANUFATURA › Apontamento;Serviço;65;Vitor Alves;78;Willian Parige;12;Gustavo Betarelli;Forte
+MEGA › GLOBAL (demais serviços);Módulo;62;Guilherme Girardi;42;Anisio Junior;26;Guilherme Justino;Moderada
+MEGA › NFe (demais serviços);Módulo;62;Guilherme Girardi;24;Guilherme Justino;24;Anisio Junior;Dividida
+MEGA › SERVIÇOS › Mega Serviços;Serviço;62;Gustavo Betarelli;26;Guilherme Justino;26;Vitor Alves;Dividida
+MEGA › VENDAS › Relatórios;Serviço;59;Willian Parige;36;Guilherme Girardi;20;Gustavo Betarelli;Moderada
+MEGA › GLOBAL › Acesso;Serviço;58;Vitor Alves;43;Guilherme Girardi;36;Gustavo Betarelli;Moderada
+METADADOS › Administração do Sistema;Módulo;58;Vitor Alves;86;Guilherme Justino;7;Anisio Junior;Forte
+MEGA › FINANCEIRO › Office Banking;Serviço;55;Anisio Junior;64;Guilherme Justino;15;Guilherme Girardi;Forte
+MEGA › MATERIAIS › Solicitação;Serviço;54;Vitor Alves;43;Gustavo Betarelli;26;Guilherme Girardi;Moderada
+MEGA › MATERIAIS › Acesso Materiais;Serviço;53;Guilherme Girardi;70;Vitor Alves;11;Anisio Junior;Forte
+MOVIDESK;Módulo;52;Guilherme Justino;69;Guilherme Girardi;17;Gustavo Betarelli;Forte
+MEGA › MATERIAIS › Movimento de Estoque;Serviço;51;Vitor Alves;41;Gustavo Betarelli;25;Anisio Junior;Moderada
+MEGA › ROTINAS BÁSICAS › Conexão ao Banco de Dados;Serviço;50;Guilherme Girardi;54;Guilherme Justino;26;Anisio Junior;Forte
+MEGA › QUALIDADE;Módulo;47;Vitor Alves;64;Willian Parige;13;Guilherme Girardi;Forte
+MEGA › PATRIMÔNIO;Módulo;45;Anisio Junior;33;Guilherme Girardi;24;Vitor Alves;Dividida
+CLOUD › Lentidão;Módulo;43;Guilherme Justino;86;Vitor Alves;7;Guilherme Girardi;Forte
+MEGA › CUSTOMIZAÇÕES › Apontamento Externo;Serviço;43;Guilherme Girardi;58;Willian Parige;33;Vitor Alves;Forte
+MEGA › MATERIAIS › Aviso de Recebimento;Serviço;41;Vitor Alves;51;Gustavo Betarelli;17;Anisio Junior;Forte
+MEGA › ADMINISTRAÇÃO DE OBRAS;Módulo;40;Vitor Alves;38;Guilherme Justino;30;Guilherme Girardi;Moderada
+MEGA › CONTRATOS DE EMPREITEIROS;Módulo;38;Guilherme Justino;55;Gustavo Betarelli;18;Vitor Alves;Forte
+MEGA › TRIBUTOS › Relatórios Fiscais;Serviço;36;Anisio Junior;44;Guilherme Girardi;42;Vitor Alves;Moderada
+(sem serviço);Módulo;35;Gustavo Betarelli;40;Anisio Junior;23;Vitor Alves;Moderada
+HCM › Adm. Pessoal;Módulo;35;Guilherme Justino;77;Guilherme Girardi;17;Anisio Junior;Forte
+MEGA › CONTABILIDADE › ECD-Escrituração Contábil Digital;Serviço;35;Guilherme Girardi;69;Gustavo Betarelli;11;Guilherme Justino;Forte
+MEGA › CUSTOMIZADOR;Módulo;35;Willian Parige;63;Guilherme Girardi;14;Anisio Junior;Forte
+MEGA › FINANCEIRO › Adiantamentos;Serviço;35;Anisio Junior;69;Guilherme Justino;17;Vitor Alves;Forte
+MEGA › MATERIAIS › Gerenciamento NFS-e;Serviço;35;Gustavo Betarelli;66;Guilherme Justino;17;Guilherme Girardi;Forte
+MEGA › VENDAS › Emissão de Notas Fiscais de Devolução;Serviço;35;Vitor Alves;51;Anisio Junior;23;Gustavo Betarelli;Forte
+MEGA › NFSe (demais serviços);Módulo;33;Gustavo Betarelli;52;Guilherme Girardi;21;Anisio Junior;Forte
+MEGA › CUSTOMIZAÇÕES › Consulta Dinâmica;Serviço;32;Willian Parige;66;Guilherme Girardi;19;Vitor Alves;Forte
+MEGA › VENDAS › Faturar Ordem de Expedição;Serviço;32;Gustavo Betarelli;31;Vitor Alves;25;Anisio Junior;Dividida
+MEGA › CUSTO PADRÃO;Módulo;31;Vitor Alves;74;Guilherme Girardi;13;Guilherme Justino;Forte
+MEGA › ORÇAMENTO;Módulo;31;Guilherme Girardi;35;Guilherme Justino;26;Vitor Alves;Moderada
+MEGA › NFe › Parâmetros NF-e;Serviço;30;Guilherme Girardi;70;Vitor Alves;10;Guilherme Justino;Forte
+MEGA › VENDAS › Ordem de Expedição;Serviço;30;Anisio Junior;27;Vitor Alves;27;Gustavo Betarelli;Dividida
+MEGA › VENDAS › Liberar NF de Importação;Serviço;29;Anisio Junior;69;Gustavo Betarelli;14;Guilherme Girardi;Forte
+HCM › Integrador HCM;Módulo;28;Guilherme Girardi;46;Guilherme Justino;36;Anisio Junior;Moderada
+MEGA › MATERIAIS › Gerenciamento CT-e;Serviço;28;Guilherme Justino;32;Gustavo Betarelli;32;Vitor Alves;Dividida
+CLOUD;Módulo;26;Anisio Junior;42;Guilherme Girardi;35;Vitor Alves;Moderada
+ERP UAU › Financeiro;Módulo;25;Guilherme Justino;84;Anisio Junior;12;Guilherme Girardi;Forte
+MEGA › MATERIAIS › Retorno Material de Terceiro;Serviço;25;Vitor Alves;92;Anisio Junior;4;Gustavo Betarelli;Forte
+ERP UAU › Fiscal;Módulo;24;Guilherme Justino;33;Anisio Junior;29;Guilherme Girardi;Dividida
+MEGA › CONTRATOS;Módulo;24;Guilherme Justino;25;Guilherme Girardi;21;Vitor Alves;Dividida
+ERP UAU › Vendas;Módulo;23;Guilherme Justino;83;Gustavo Betarelli;9;Guilherme Girardi;Forte
+ERP UAU › Obras;Módulo;21;Guilherme Justino;100;;0;;Forte
+HCM › Administração do Sistema;Módulo;21;Guilherme Justino;81;Guilherme Girardi;14;Gustavo Betarelli;Forte
+CLOUD › Liberação de Tabela e Componentes;Módulo;20;Guilherme Girardi;50;Guilherme Justino;45;Anisio Junior;Forte
+MEGA › CONTROLA;Módulo;19;Guilherme Justino;53;Guilherme Girardi;26;Vitor Alves;Forte
+ERP UAU › Suprimentos;Módulo;18;Guilherme Justino;56;Gustavo Betarelli;28;Vitor Alves;Forte
+HCM › Gestão de Ponto;Módulo;18;Guilherme Justino;100;;0;;Forte
+CLOUD › Atualização;Módulo;17;Guilherme Justino;71;Guilherme Girardi;18;Vitor Alves;Forte
+MEGA › MAGNETICOS;Módulo;17;Guilherme Girardi;47;Guilherme Justino;18;Gustavo Betarelli;Moderada
+MEGA › MEGA INTELLIGENCE (demais serviços);Módulo;17;Guilherme Justino;35;Guilherme Girardi;24;Willian Parige;Moderada
+MEGA › PORTAL DE CLIENTES;Módulo;17;Guilherme Justino;47;Willian Parige;24;Anisio Junior;Moderada
+METADADOS;Módulo;17;Guilherme Girardi;41;Vitor Alves;24;Guilherme Justino;Moderada
+MEGA › SERVIÇOS (demais serviços);Módulo;15;Guilherme Justino;67;Vitor Alves;20;Guilherme Girardi;Forte
+METADADOS › FOLHA DE PAGAMENTO;Módulo;15;Vitor Alves;40;Guilherme Justino;27;Guilherme Girardi;Moderada

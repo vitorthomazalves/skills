@@ -13,7 +13,7 @@ Projetado com a skill `agentic-app-patterns-enxuto`: padrão **lote item a item*
 
 - **Um ticket:** "Café, faz a triagem do ticket #N".
 - **Fila:** "Café, faz a triagem dos tickets novos": todos os tickets da equipe com status **Novo** e sem responsável.
-- Versão programada (servidor Hostinger + API do Movidesk): mesmas regras, sem a confirmação do Passo 5 depois que o Vitor liberar.
+- Versão programada: pasta `servidor/` (Python) no VPS Hostinger, a cada 15 min em dias úteis, com a API do Movidesk e a API do Claude. Mesmas regras; `MODO=teste` só gera relatório, `MODO=real` grava no Movidesk. Ver `servidor/README.md`.
 
 ## Ferramentas
 
