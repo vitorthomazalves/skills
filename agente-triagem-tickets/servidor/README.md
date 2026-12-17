@@ -1,6 +1,6 @@
 # Agente de triagem — versão servidor
 
-Roda no VPS (Ubuntu) a cada 15 minutos, de segunda a sexta, das 8h às 18h45 (Brasília), usando a API do Movidesk e a API do Claude. Só usa Python 3 padrão, sem bibliotecas extras.
+Roda no VPS (Ubuntu) de segunda a sexta, às 7h30, 7h45 e depois a cada 15 minutos das 8h às 18h45 (Brasília), usando a API do Movidesk e a API do Claude. Só usa Python 3 padrão, sem bibliotecas extras.
 
 ## Instalação
 
@@ -33,3 +33,7 @@ Para ativar de verdade: mudar `MODO=teste` para `MODO=real` no `.env`.
 cd /opt/skills-repo && git pull && bash agente-triagem-tickets/servidor/instalar.sh
 ```
 O `.env` e o `analistas.json` são mantidos.
+
+## Trava de segurança
+
+Se uma gravação no Movidesk não conferir (nota interna ou responsável não aparecem depois do envio), o agente cria o arquivo `/opt/triagem/PAUSADO` e para de gravar. Depois de verificar o ticket citado no arquivo, apague-o para liberar: `rm /opt/triagem/PAUSADO`.

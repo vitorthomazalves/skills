@@ -46,6 +46,7 @@ MSG_CLIENTE = ("Sua solicitação já passou pela triagem e foi escalonada para 
 ARQ_LOG = os.path.join(AQUI, "triagem.log")
 ARQ_ESTADO = os.path.join(AQUI, f"estado_{MODO}.json")
 ARQ_RELATORIO = os.path.join(AQUI, "relatorio_teste.txt")
+ARQ_PAUSA = os.path.join(AQUI, "PAUSADO")  # existe = agente parado até alguém apagar o arquivo
 
 
 def log(msg):
@@ -193,6 +194,9 @@ def main():
         log("ERRO: rode antes 'python3 descobrir.py' para gerar analistas.json")
         return 1
 
+    if modo == "real" and os.path.exists(ARQ_PAUSA):
+        log("agente PAUSADO (arquivo PAUSADO existe); nada foi feito. Motivo: " + open(ARQ_PAUSA, encoding="utf-8").read().strip())
+        return 0
     md = Movidesk(tok, log)
     estado = carrega_json(ARQ_ESTADO, {"processados": []})
     feitos = set(estado["processados"])
@@ -280,7 +284,12 @@ def main():
                 n_depois = len(depois.get("actions") or [])
                 dono = (depois.get("owner") or {}).get("id")
                 if n_depois < antes + esperadas or ("owner" in corpo and dono != analistas[nome]["id"]):
-                    raise RuntimeError(f"conferência falhou: ações {antes}->{n_depois}, responsável {dono}")
+                    motivo_p = f"#{tid}: conferência falhou (ações {antes}->{n_depois}, responsável {dono})"
+                    with open(ARQ_PAUSA, "w", encoding="utf-8") as f:
+                        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M} {motivo_p}\n")
+                    log("PAUSANDO o agente: " + motivo_p)
+                    feitos.add(tid)
+                    break
                 log(f"#{tid} triado -> {nome} ({motivo})" + (" [só nota interna]" if esperadas == 1 else ""))
             else:
                 publico = ("(nenhum: ticket já tem responsável)" if dono_atual
