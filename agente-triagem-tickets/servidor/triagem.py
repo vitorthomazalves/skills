@@ -39,6 +39,25 @@ MODELO_TEXTO = CFG.get("MODELO_RESPOSTA", "claude-sonnet-5-5")
 ANALISTA_PADRAO = CFG.get("ANALISTA_PADRAO", "Vitor Alves")
 AUTOR = CFG.get("AUTOR_NOME", "Vitor Alves")           # usuário que grava as ações
 
+# Expediente (horário de Brasília, seg a sex). Quem não estiver no expediente não recebe ticket.
+EXPEDIENTE_PADRAO = ("08:00", "17:00")
+EXPEDIENTE = {"Anisio Junior": ("09:30", "18:30")}
+
+
+def agora_brasilia():
+    from zoneinfo import ZoneInfo
+    return dt.datetime.now(ZoneInfo("America/Sao_Paulo"))
+
+
+def em_expediente(nome, quando=None):
+    quando = quando or agora_brasilia()
+    if quando.weekday() >= 5:
+        return False
+    ini, fim = EXPEDIENTE.get(nome, EXPEDIENTE_PADRAO)
+    hm = quando.strftime("%H:%M")
+    return ini <= hm < fim
+
+
 EQUIPE = ["Anisio Junior", "Guilherme Girardi", "Guilherme Justino", "Gustavo Betarelli", "Vitor Alves", "Willian Parige"]
 MSG_CLIENTE = ("Sua solicitação já passou pela triagem e foi escalonada para nosso analista {nome}.<br><br>"
                "Logo lhe retornaremos!")
@@ -147,24 +166,38 @@ def classificar(chave, dados):
     return json_da_resposta(txt), uso
 
 
-def escolher_analista(rota, carga_fn):
-    """Retorna (analista, motivo)."""
+def escolher_analista(rota, carga_fn, quando=None):
+    """Retorna (analista, motivo). Só considera quem está no expediente."""
+    ativos = [n for n in EQUIPE if em_expediente(n, quando)]
+    if not ativos:
+        # ninguém em expediente (antes das 8h ou depois das 18h30): segue a tabela; o analista pega ao chegar
+        if not rota:
+            return ANALISTA_PADRAO, "analista padrão (sem rota; fora do expediente de todos)"
+        return rota["primario"], "primário (fora do expediente de todos; pega ao iniciar)"
+    nomes = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n in EQUIPE]
+    fora = [n for n in nomes if n not in ativos]
+    nomes = [n for n in nomes if n in ativos]
+    obs = f"; fora do expediente: {', '.join(fora)}" if fora else ""
     if not rota:
-        return ANALISTA_PADRAO, "analista padrão (sem rota na tabela)"
-    nomes = [n for n in (rota["primario"], rota["secundario"], rota["terceiro"]) if n in EQUIPE]
+        if ANALISTA_PADRAO in ativos:
+            return ANALISTA_PADRAO, "analista padrão (sem rota na tabela)"
+        nomes = []
     if not nomes:
-        return ANALISTA_PADRAO, "analista padrão (rota sem analista da equipe)"
-    if rota["confianca"] == "Dividida":
+        cargas = {n: carga_fn(n) for n in ativos}
+        validos = {n: c for n, c in cargas.items() if c is not None} or {n: 0 for n in ativos}
+        n = min(validos, key=validos.get)
+        return n, f"em expediente com menor carga ({validos[n]}){obs}"
+    if rota["confianca"] == "Dividida" or nomes[0] != rota["primario"]:
         cargas = {n: carga_fn(n) for n in nomes}
         validos = {n: c for n, c in cargas.items() if c is not None}
         if validos:
             n = min(validos, key=validos.get)
-            return n, "menor carga entre " + ", ".join(f"{k} ({v})" for k, v in validos.items())
-        return nomes[0], "primário (carga indisponível)"
+            return n, "menor carga entre " + ", ".join(f"{k} ({v})" for k, v in validos.items()) + obs
+        return nomes[0], "primeiro indicado em expediente (carga indisponível)" + obs
     c = carga_fn(nomes[0])
     if c is not None and c > LIMITE_CARGA and len(nomes) > 1:
-        return nomes[1], f"substituto ({nomes[0]} com {c} em aberto, limite {LIMITE_CARGA})"
-    return nomes[0], "primário" + (f" ({c} em aberto)" if c is not None else " (carga indisponível)")
+        return nomes[1], f"substituto ({nomes[0]} com {c} em aberto, limite {LIMITE_CARGA}){obs}"
+    return nomes[0], "primário" + (f" ({c} em aberto)" if c is not None else " (carga indisponível)") + obs
 
 
 def montar_resposta(chave, dados, clas, artigos):

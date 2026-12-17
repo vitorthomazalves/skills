@@ -53,6 +53,11 @@ Regra de carga (valores iniciais; ajustar com o uso). "Em aberto" = tickets do a
 - Confiança **Dividida:** entre primário, substituto e terceiro, atribuir a quem tiver **menos tickets em aberto**.
 - Se não der para contar os tickets em aberto, seguir o primário e registrar isso na nota interna.
 
+Expediente (horário de Brasília, seg a sex): **Anisio Junior das 09:30 às 18:30**; os demais **das 08:00 às 17:00**. Só recebe ticket quem estiver no expediente:
+- Se o indicado estiver fora do expediente, vai para o próximo indicado (substituto, terceiro) que esteja no expediente, pelo de menor carga.
+- Se nenhum indicado estiver no expediente, vai para o analista em expediente com menor carga.
+- Se ninguém estiver no expediente (antes das 8h ou depois das 18h30), segue o primário da tabela, que pega ao iniciar.
+
 Analistas que podem receber tickets (nomes exatamente como no Movidesk): **Anisio Junior, Guilherme Girardi, Guilherme Justino, Gustavo Betarelli, Vitor Alves, Willian Parige.**
 Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 
