@@ -4,7 +4,7 @@ set -euo pipefail
 DEST=/opt/triagem
 ORIG="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$DEST"
-cp "$ORIG"/{triagem.py,movidesk.py,ia.py,descobrir.py,encaminhamento.csv,env.exemplo} "$DEST"/
+cp "$ORIG"/{triagem.py,movidesk.py,ia.py,historico.py,descobrir.py,encaminhamento.csv,env.exemplo} "$DEST"/
 if [ ! -f "$DEST/.env" ]; then cp "$DEST/env.exemplo" "$DEST/.env"; fi
 chmod 600 "$DEST/.env"
 command -v python3 >/dev/null || { apt-get update && apt-get install -y python3; }

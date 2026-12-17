@@ -57,3 +57,71 @@ def busca_senior(termos, por_termo=3, max_total=4):
             if len(saida) >= max_total:
                 return saida
     return saida
+
+
+# ---------- prints do ticket ----------
+TIPOS_IMG = {"image/png", "image/jpeg", "image/gif", "image/webp"}
+MAX_BYTES = 4_500_000
+
+
+def _baixar(url, timeout=40):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 triagem-informaction"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        tipo = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        dados = r.read(MAX_BYTES + 1)
+    return tipo, dados
+
+
+def _tipo_por_bytes(b):
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    if b[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    if b[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
+
+
+def imagens_do_ticket(acoes, token, subdominio="informaction", maximo=3, log=print):
+    """Baixa até `maximo` prints das ações (imagens no texto e anexos de imagem).
+    Devolve blocos de imagem no formato da API do Claude."""
+    import base64
+    urls = []
+    for a in acoes:
+        desc = str(a.get("description") or "")
+        for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', desc, re.I):
+            src = html.unescape(src)
+            if src.startswith("data:image/"):
+                urls.append(src)
+            elif src.startswith("/"):
+                urls.append(f"https://{subdominio}.movidesk.com{src}")
+            elif src.startswith("http"):
+                urls.append(src)
+        for anexo in a.get("attachments") or []:
+            nome = (anexo.get("fileName") or "").lower()
+            if nome.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp")) and anexo.get("path"):
+                p = anexo["path"]
+                urls.append(p if p.startswith("http") else
+                            f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(p)}")
+    blocos, vistos = [], set()
+    for u in urls:
+        if len(blocos) >= maximo or u in vistos:
+            continue
+        vistos.add(u)
+        try:
+            if u.startswith("data:image/"):
+                cab, b64 = u.split(",", 1)
+                tipo = cab[5:].split(";")[0]
+                dados = base64.b64decode(b64)
+            else:
+                tipo, dados = _baixar(u)
+            tipo = tipo if tipo in TIPOS_IMG else _tipo_por_bytes(dados)
+            if tipo not in TIPOS_IMG or len(dados) > MAX_BYTES or len(dados) < 2000:
+                continue
+            blocos.append({"type": "image", "source": {"type": "base64", "media_type": tipo,
+                                                       "data": base64.b64encode(dados).decode("ascii")}})
+        except Exception as e:
+            log(f"print não baixado ({type(e).__name__}: {str(e)[:80].replace(token, '***')})")
+    return blocos
