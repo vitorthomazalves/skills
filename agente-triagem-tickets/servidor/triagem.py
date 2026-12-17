@@ -140,7 +140,7 @@ Escreva a nota interna com a sugestão de resposta para o analista que vai atend
 
 Resumo: <2 ou 3 frases: cliente, o que acontece, desde quando, rotina e a mensagem de erro exata, inclusive a lida nos prints>
 Causa provável: <a hipótese mais provável e por quê; se um caso parecido mostra a causa, use-a e cite o ticket>
-Atenção para a equipe: <SÓ se o mesmo erro ou cenário aparece em outros chamados abertos nos últimos 7 dias: cite-os e sugira tratar em conjunto; senão omita esta linha>
+Atenção para a equipe: <SÓ se o mesmo erro ou cenário aparece em outros chamados abertos nos últimos 7 dias: cite-os e sugira tratar em conjunto. Sem chamado assim, OMITA a linha inteira (casos mais antigos vão só em "Casos parecidos já resolvidos")>
 Passo a passo para o usuário:
 <resposta pronta para o cliente: saudação com o primeiro nome do usuário, explicação curta e passos numerados concretos (tela, parâmetro, campo). Se faltar informação essencial, peça no máximo 2 coisas, só o que muda o diagnóstico.>
 Casos parecidos já resolvidos: <"#ticket (cliente, data): o que resolveu", um por linha; omita se nenhum servir>
