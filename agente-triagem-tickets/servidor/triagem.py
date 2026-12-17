@@ -209,6 +209,14 @@ def main():
             log(f"ticket {so_um} não está entre os novos das últimas {JANELA_HORAS}h")
             return 0
     # tickets com responsável também entram: recebem só a nota interna
+    # pula tickets que já receberam sugestão da tarefa antiga do Claude (ou desta)
+    MARCAS = ("[Sugestão de resposta gerada por IA", "[Retorno da Senior registrado por IA", "TRIAGEM AUTOMÁTICA")
+    def ja_sugerido(t):
+        return any(m in str(a.get("description") or "") for a in (t.get("actions") or []) for m in MARCAS)
+    for t in tickets:
+        if not so_um and t["id"] not in feitos and ja_sugerido(t):
+            log(f"#{t['id']} já tem sugestão de IA; pulado")
+            feitos.add(t["id"])
     fila = [t for t in tickets if so_um or t["id"] not in feitos][:MAX_POR_EXECUCAO]
     log(f"{len(tickets)} tickets novos na janela; {len(fila)} para triar")
 
@@ -250,7 +258,8 @@ def main():
             artigos = busca_senior(clas.get("termos_busca") or [dados["assunto"]])
             sugestao, _ = montar_resposta(chave, dados, clas, artigos)
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]
-            cab = (f"TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
+            cab = (f"[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]\n"
+                   f"TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
                    f"Serviço: {(rota or {}).get('area', 'não identificado')} ({origem}) | Tipo: {clas.get('tipo','')} | Urgência: {dados['urgencia']}\n"
                    + (f"Atenção: {clas['gravidade']}\n" if clas.get("gravidade") else "")
                    + (f"Responsável atual: {nome} (a tabela indicaria {sugerido}; confiança {(rota or {}).get('confianca', '-')})\n" if dono_atual
