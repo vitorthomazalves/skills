@@ -196,14 +196,15 @@ def main():
     estado = carrega_json(ARQ_ESTADO, {"processados": []})
     feitos = set(estado["processados"])
 
-    desde = (dt.datetime.utcnow() - dt.timedelta(hours=JANELA_HORAS)).strftime("%Y-%m-%dT%H:%M:%S.00z")
+    desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=JANELA_HORAS)).strftime("%Y-%m-%dT%H:%M:%S.00z")
     tickets = md.tickets_novos(desde)
     if so_um:
         tickets = [t for t in tickets if t.get("id") == so_um] or tickets[:0]
         if not tickets:
             log(f"ticket {so_um} não está entre os novos das últimas {JANELA_HORAS}h")
             return 0
-    fila = [t for t in tickets if not t.get("owner") and (so_um or t["id"] not in feitos)][:MAX_POR_EXECUCAO]
+    # no teste de um ticket só (--ticket N), triamos mesmo se já tiver responsável
+    fila = [t for t in tickets if (so_um or not t.get("owner")) and (so_um or t["id"] not in feitos)][:MAX_POR_EXECUCAO]
     log(f"{len(tickets)} tickets novos na janela; {len(fila)} para triar")
 
     cargas = {}
