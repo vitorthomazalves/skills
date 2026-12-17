@@ -51,8 +51,10 @@ class Historico:
 
     # ---------- atualização ----------
     def _resumo(self, t):
-        acoes = sorted(t.get("actions") or [], key=lambda a: str(a.get("createdDate", "")))
-        acoes = [a for a in acoes if not any(m in str(a.get("description") or "") for m in MARCAS_IA)]
+        todas = sorted(t.get("actions") or [], key=lambda a: str(a.get("createdDate", "")))
+        ia = [a for a in todas if any(m in str(a.get("description") or "") for m in MARCAS_IA[:4])]
+        nota_ia = limpa_html(ia[0].get("description"))[:1200] if ia else ""
+        acoes = [a for a in todas if not any(m in str(a.get("description") or "") for m in MARCAS_IA)]
         clientes = {normaliza(c.get("businessName")) for c in (t.get("clients") or [])}
         org = ""
         if t.get("clients"):
@@ -75,7 +77,7 @@ class Historico:
                                                   t.get("serviceFirstLevel")) if x),
                 "criado": str(t.get("createdDate", ""))[:10], "atualizado": str(t.get("lastUpdate", "")),
                 "responsavel": (t.get("owner") or {}).get("businessName") or "",
-                "relato": relato[:1500], "respostas": respostas[-4:]}
+                "relato": relato[:1500], "nota_ia": nota_ia, "respostas": respostas[-4:]}
 
     def atualizar(self):
         agora = dt.datetime.now(dt.timezone.utc)
@@ -109,7 +111,8 @@ class Historico:
                 if str(k) != str(excluir_id) and (not criado_ate or v.get("criado", "") <= criado_ate)]
         if not base:
             return []
-        docs = {v["id"]: Counter(tokens(f"{v['assunto']} {v['assunto']} {v['relato']}")) for v in base}
+        docs = {v["id"]: Counter(tokens(" ".join([v["assunto"], v["assunto"], v["relato"], v.get("nota_ia", "")]
+                                                 + [r["texto"] for r in v["respostas"]]))) for v in base}
         df = Counter()
         for c in docs.values():
             df.update(set(c))
@@ -138,7 +141,9 @@ def formata_casos(casos):
     for c in casos:
         resp = "\n".join(f"  - {r['autor']} ({r['data']}): {r['texto']}" for r in c["respostas"]) or "  (sem resposta pública da equipe)"
         blocos.append(f"#{c['id']} | {c['cliente']} | aberto {c['criado']} | {c['status']} | responsável {c['responsavel']}\n"
-                      f"Assunto: {c['assunto']}\nServiço: {c['servico']}\nRelato: {c['relato'][:800]}\nRespostas da equipe:\n{resp}")
+                      f"Assunto: {c['assunto']}\nServiço: {c['servico']}\nRelato: {c['relato'][:800]}\n"
+                      + (f"Leitura anterior da IA (inclui o erro dos prints): {c['nota_ia'][:700]}\n" if c.get("nota_ia") else "")
+                      + f"Respostas da equipe:\n{resp}")
     return "\n\n".join(blocos)
 
 

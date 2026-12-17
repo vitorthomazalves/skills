@@ -160,8 +160,23 @@ def acoes_do_cliente(t):
     return [a for a in acoes if not any(m in str(a.get("description") or "") for m in MARCAS_IA)]
 
 
-def texto_do_ticket(t):
+def relato_inicial(t):
+    """Primeira ação e as seguintes do mesmo autor, até alguém da equipe responder."""
     acoes = acoes_do_cliente(t)
+    if not acoes:
+        return []
+    autor = ((acoes[0].get("createdBy") or {}).get("businessName"))
+    saida = [acoes[0]]
+    for a in acoes[1:]:
+        if autor and ((a.get("createdBy") or {}).get("businessName")) == autor:
+            saida.append(a)
+        else:
+            break
+    return saida
+
+
+def texto_do_ticket(t):
+    acoes = relato_inicial(t)
     desc = " ".join(limpa_html(a.get("description")) for a in acoes[:2])[:4000]
     org = ""
     cl = t.get("clients") or []
@@ -312,7 +327,7 @@ def main():
         gravou = False
         try:
             dados = texto_do_ticket(t)
-            prints = imagens_do_ticket(acoes_do_cliente(t)[:3], tok, log=log)
+            prints = imagens_do_ticket(relato_inicial(t)[:3], tok, log=log)
             clas, _ = classificar(chave, dados, prints)
             if clas.get("nao_suporte"):
                 log(f"#{tid} não é suporte ({dados['assunto'][:60]}); ignorado")
