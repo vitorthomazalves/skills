@@ -52,8 +52,9 @@ class Movidesk:
         return self._chamar("GET", "tickets", {"id": str(tid), "$select": "id,ownerTeam,baseStatus", "$expand": exp})
 
     def abertos_do_analista(self, pessoa_id):
-        filtro = (f"owner/id eq '{pessoa_id}' and (baseStatus eq 'New' or baseStatus eq 'InAttendance' "
-                  f"or baseStatus eq 'Stopped')")
+        # carga = só status Novo, Aberto e Em atendimento (regra do Vitor, 17/12/2026)
+        filtro = (f"owner/id eq '{pessoa_id}' and (status eq 'Novo' or status eq 'Aberto' "
+                  f"or status eq 'Em atendimento')")
         r = self._chamar("GET", "tickets", {"$select": "id", "$filter": filtro, "$top": "1000"}) or []
         return len(r)
 
