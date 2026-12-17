@@ -213,9 +213,11 @@ def main():
     MARCAS = ("[Sugestão de resposta gerada por IA", "[Retorno da Senior registrado por IA", "TRIAGEM AUTOMÁTICA")
     def ja_sugerido(t):
         return any(m in str(a.get("description") or "") for a in (t.get("actions") or []) for m in MARCAS)
+    # com responsável: só tickets Novos recebem a nota; sem responsável: Novo ou Em atendimento
+    tickets = [t for t in tickets if so_um or not t.get("owner") or t.get("baseStatus") == "New"]
     for t in tickets:
-        if not so_um and t["id"] not in feitos and ja_sugerido(t):
-            log(f"#{t['id']} já tem sugestão de IA; pulado")
+        if not so_um and t["id"] not in feitos and ja_sugerido(t) and t.get("owner"):
+            log(f"#{t['id']} já tem sugestão de IA e responsável; pulado")
             feitos.add(t["id"])
     fila = [t for t in tickets if so_um or t["id"] not in feitos][:MAX_POR_EXECUCAO]
     log(f"{len(tickets)} tickets novos na janela; {len(fila)} para triar")
@@ -255,11 +257,15 @@ def main():
             else:
                 nome, motivo = escolher_analista(rota, carga)
                 sugerido = None
-            artigos = busca_senior(clas.get("termos_busca") or [dados["assunto"]])
-            sugestao, _ = montar_resposta(chave, dados, clas, artigos)
+            ja_tem = ja_sugerido(t)
+            if ja_tem:
+                sugestao = "(Sugestão de resposta já registrada em nota anterior deste ticket; não foi gerada outra.)"
+            else:
+                artigos = busca_senior(clas.get("termos_busca") or [dados["assunto"]])
+                sugestao, _ = montar_resposta(chave, dados, clas, artigos)
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]
-            cab = (f"[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]\n"
-                   f"TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
+            cab = (("" if ja_tem else "[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]\n")
+                   + "TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
                    f"Serviço: {(rota or {}).get('area', 'não identificado')} ({origem}) | Tipo: {clas.get('tipo','')} | Urgência: {dados['urgencia']}\n"
                    + (f"Atenção: {clas['gravidade']}\n" if clas.get("gravidade") else "")
                    + (f"Responsável atual: {nome} (a tabela indicaria {sugerido}; confiança {(rota or {}).get('confianca', '-')})\n" if dono_atual
