@@ -141,7 +141,7 @@ def texto_do_ticket(t):
 
 def classificar(chave, dados):
     msg = (f"LISTA DE ÁREAS:\n" + "\n".join(AREAS) + "\n\n<ticket>\n" + json.dumps(dados, ensure_ascii=False) + "\n</ticket>")
-    txt, uso = claude(chave, MODELO_RAPIDO, SIS_CLASS, msg, max_tokens=500)
+    txt, uso = claude(chave, MODELO_RAPIDO, SIS_CLASS, msg, max_tokens=3000)
     return json_da_resposta(txt), uso
 
 
@@ -169,7 +169,7 @@ def montar_resposta(chave, dados, clas, artigos):
     arts = "\n\n".join(f"[{i+1}] {a['titulo']}\n{a['url']}\n{a['trecho']}" for i, a in enumerate(artigos)) or "nenhum artigo encontrado"
     msg = (f"<ticket>\n{json.dumps(dados, ensure_ascii=False)}\n</ticket>\n\nClassificação: {json.dumps(clas, ensure_ascii=False)}"
            f"\n\n<artigos_senior>\n{arts}\n</artigos_senior>")
-    txt, uso = claude(chave, MODELO_TEXTO, SIS_RESPOSTA, msg, max_tokens=1500)
+    txt, uso = claude(chave, MODELO_TEXTO, SIS_RESPOSTA, msg, max_tokens=6000)
     return txt.strip(), uso
 
 

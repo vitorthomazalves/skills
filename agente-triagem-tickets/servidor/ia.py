@@ -15,6 +15,8 @@ def claude(chave, modelo, sistema, mensagem, max_tokens=1500):
             with urllib.request.urlopen(req, timeout=120) as r:
                 d = json.loads(r.read().decode("utf-8"))
                 texto = "".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text")
+                if not texto.strip():
+                    raise RuntimeError(f"Claude sem texto (stop_reason={d.get('stop_reason')})")
                 return texto, d.get("usage", {})
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:400]
