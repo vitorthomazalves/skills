@@ -106,7 +106,7 @@ class Historico:
     # ---------- busca ----------
     def parecidos(self, texto, cliente="", excluir_id=None, criado_ate=None, max_casos=5):
         base = [v for k, v in self.dados["tickets"].items()
-                if int(k) != excluir_id and (not criado_ate or v.get("criado", "") <= criado_ate)]
+                if str(k) != str(excluir_id) and (not criado_ate or v.get("criado", "") <= criado_ate)]
         if not base:
             return []
         docs = {v["id"]: Counter(tokens(f"{v['assunto']} {v['assunto']} {v['relato']}")) for v in base}

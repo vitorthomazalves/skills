@@ -90,7 +90,7 @@ def imagens_do_ticket(acoes, token, subdominio="informaction", maximo=3, log=pri
     import base64
     urls = []
     for a in acoes:
-        desc = str(a.get("description") or "")
+        desc = str(a.get("htmlDescription") or a.get("description") or "")
         for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', desc, re.I):
             src = html.unescape(src)
             if src.startswith("data:image/"):
