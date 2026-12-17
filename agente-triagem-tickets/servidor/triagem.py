@@ -31,7 +31,7 @@ def carrega_env(caminho):
 
 CFG = carrega_env(os.path.join(AQUI, ".env"))
 MODO = CFG.get("MODO", "teste").lower()               # teste | real
-LIMITE_CARGA = int(CFG.get("LIMITE_CARGA", "60"))
+LIMITE_CARGA = int(CFG.get("LIMITE_CARGA", "25"))
 JANELA_HORAS = int(CFG.get("JANELA_HORAS", "48"))
 MAX_POR_EXECUCAO = int(CFG.get("MAX_POR_EXECUCAO", "15"))
 MODELO_RAPIDO = CFG.get("MODELO_CLASSIFICACAO", "claude-haiku-5-5")

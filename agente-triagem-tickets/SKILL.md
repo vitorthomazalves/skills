@@ -49,7 +49,7 @@ Procurar em `referencias/encaminhamento.csv` (separador `;`, níveis separados p
 5. Sem linha ou sem segurança na classificação → **analista padrão: Vitor Alves**.
 
 Regra de carga (valores iniciais; ajustar com o uso). "Em aberto" = tickets do analista com status **Novo, Aberto ou Em atendimento** (Pendente, Escalonado etc. não contam):
-- Confiança **Forte** ou **Moderada:** atribuir ao **primário**. Se ele tiver **mais de 60 tickets em aberto**, atribuir ao **substituto**.
+- Confiança **Forte** ou **Moderada:** atribuir ao **primário**. Se ele tiver **mais de 25 tickets em aberto**, atribuir ao **substituto**.
 - Confiança **Dividida:** entre primário, substituto e terceiro, atribuir a quem tiver **menos tickets em aberto**.
 - Se não der para contar os tickets em aberto, seguir o primário e registrar isso na nota interna.
 
