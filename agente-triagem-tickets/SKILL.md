@@ -12,7 +12,7 @@ Projetado com a skill `agentic-app-patterns-enxuto`: padrão **lote item a item*
 ## Gatilho e entrada
 
 - **Um ticket:** "Café, faz a triagem do ticket #N".
-- **Fila:** "Café, faz a triagem dos tickets novos": todos os tickets com status **Novo** (com ou sem responsável).
+- **Fila:** "Café, faz a triagem dos tickets novos": tickets **sem responsável** com status Novo ou Em atendimento, e tickets **Novos com responsável** (só nota interna). Ticket que já tem sugestão de IA não recebe outra: se estiver sem responsável, só é atribuído e o cliente avisado.
 - Versão programada: pasta `servidor/` (Python) no VPS Hostinger, a cada 15 min em dias úteis, com a API do Movidesk e a API do Claude. Mesmas regras; `MODO=teste` só gera relatório, `MODO=real` grava no Movidesk. Ver `servidor/README.md`.
 
 ## Ferramentas
