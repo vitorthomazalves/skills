@@ -6,8 +6,12 @@ SENIOR = "https://suporte.senior.com.br/api/v2/help_center/articles/search.json"
 
 
 def claude(chave, modelo, sistema, mensagem, max_tokens=1500):
-    corpo = {"model": modelo, "max_tokens": max_tokens, "system": sistema,
-             "messages": [{"role": "user", "content": mensagem}]}
+    # mensagem: texto, lista de blocos (texto + imagens) ou lista de mensagens {"role", "content"}
+    if isinstance(mensagem, list) and mensagem and isinstance(mensagem[0], dict) and "role" in mensagem[0]:
+        mensagens = mensagem
+    else:
+        mensagens = [{"role": "user", "content": mensagem}]
+    corpo = {"model": modelo, "max_tokens": max_tokens, "system": sistema, "messages": mensagens}
     req = urllib.request.Request(ANTHROPIC, data=json.dumps(corpo).encode("utf-8"), method="POST", headers={
         "x-api-key": chave, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     for tentativa in range(3):
@@ -46,7 +50,17 @@ def _busca(termo, por_pagina):
         return json.loads(r.read().decode("utf-8")).get("results", [])
 
 
-def busca_senior(termos, contexto="", max_total=6, log=print):
+# Artigos aceitos quando o cliente usa o ERP MEGA: título com "MEGA" ou temas gerais de atendimento.
+# Os demais ("ERP - ...", "ERP – ...", HCM, GKO, Gestão Empresarial...) são de outros produtos da Senior.
+GERAIS_MEGA = ("plataforma de atendimento",)
+
+
+def artigo_do_mega(titulo):
+    t = titulo.lower()
+    return "mega" in t or t.startswith(GERAIS_MEGA)
+
+
+def busca_senior(termos, contexto="", max_total=6, log=print, produto="MEGA"):
     """Busca artigos na Base de Conhecimento da Senior para cada termo (até 4) e junta os resultados
     pela posição em cada busca (quem aparece no topo de várias buscas sobe), com bônus para artigos
     do ERP MEGA e para títulos com palavras do ticket."""
@@ -54,12 +68,18 @@ def busca_senior(termos, contexto="", max_total=6, log=print):
     alvo = set(tokens(contexto + " " + " ".join(termos)))
     achados = {}
     for termo in [t for t in termos if t and t.strip()][:4]:
-        for tentativa in (termo, "MEGA " + termo):
+        mega = produto == "MEGA"
+        for tentativa in (("ERP MEGA " + termo, termo) if mega else (termo,)):
             try:
                 res = _busca(tentativa, 8)
             except Exception as e:
                 log(f"busca na Senior falhou para '{tentativa[:40]}' ({type(e).__name__})")
                 res = []
+            if mega:
+                descartados = [a.get("title", "") for a in res if not artigo_do_mega(a.get("title", ""))]
+                res = [a for a in res if artigo_do_mega(a.get("title", ""))]
+                if descartados:
+                    log(f"artigos de outro produto descartados: " + " | ".join(d[:50] for d in descartados[:4]))
             for pos, a in enumerate(res):
                 aid = a.get("id")
                 if aid not in achados:
@@ -70,7 +90,7 @@ def busca_senior(termos, contexto="", max_total=6, log=print):
                                             + 0.02 * len(alvo & set(tokens(titulo)))}
                 achados[aid]["nota"] += 1.0 / (2 + pos)
             if res:
-                break  # o termo puro já trouxe resultado; não precisa do prefixo MEGA
+                break  # já achou artigos do produto; não precisa da segunda forma do termo
     melhores = sorted(achados.values(), key=lambda x: -x["nota"])[:max_total]
     return [{k: v for k, v in a.items() if k != "nota"} for a in melhores]
 
