@@ -141,11 +141,16 @@ def imagens_do_ticket(acoes, token, subdominio="informaction", maximo=5, log=pri
                 p = anexo["path"]
                 candidatos.append((n, hora, p if p.startswith("http") else
                                    f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(p)}"))
+    msgs_do_link = {}
+    for n, _, u in candidatos:
+        msgs_do_link.setdefault(u, set()).add(n)
     baixados, vistos = [], set()
-    for n, hora, u in candidatos[:20]:
-        if u in vistos:
+    for n, hora, u in candidatos:
+        if u in vistos or len(vistos) >= 20:
             continue
         vistos.add(u)
+        if len(msgs_do_link[u]) > 1:   # mesmo link em várias mensagens = assinatura
+            continue
         try:
             if u.startswith("data:image/"):
                 cab, b64 = u.split(",", 1)
