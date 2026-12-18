@@ -65,6 +65,7 @@ Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 1. **Ler os prints** do relato do cliente (até 3 imagens do `htmlDescription` e anexos de imagem) e transcrever a mensagem de erro exata. Na maioria dos chamados o erro só aparece no print.
 2. **Buscar casos parecidos no Movidesk**: tickets dos últimos 90 dias (qualquer status), comparando o relato, as respostas da equipe e as notas de IA antigas (que trazem o erro dos prints transcrito). O que a equipe já respondeu em caso igual é a fonte mais confiável.
 3. **Buscar artigos na Base de Conhecimento da Senior** com até 4 termos, do mais específico ao mais geral: a mensagem de erro exata (sem códigos do cliente), o código do erro com a palavra-chave, rotina + sintoma e o parâmetro envolvido. Os resultados são ordenados pela posição em cada busca, com prioridade para artigos do ERP MEGA. Sugerir os que tratam do erro e os que ensinam a aplicar a solução (ex.: como configurar o parâmetro indicado).
+   - **Trava de produto:** em ticket do ERP Mega, só valem artigos com "MEGA" no título (e os gerais da Plataforma de Atendimento). Artigos "ERP - ..." / "ERP – ..." são do **ERP Senior** (antigo Gestão Empresarial), outro produto, e são descartados, assim como HCM, WMS, GKO etc. Se a sugestão citar tela no padrão do ERP Senior (ex.: F048FCT), ela é refeita uma vez; se insistir, a nota sai com um aviso no topo.
 4. Montar a nota no formato da tarefa antiga:
 
 ```
