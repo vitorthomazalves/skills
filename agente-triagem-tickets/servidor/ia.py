@@ -47,12 +47,13 @@ def _busca(termo, por_pagina):
 
 
 def busca_senior(termos, contexto="", max_total=6, log=print):
-    """Busca artigos na Base de Conhecimento da Senior para cada termo (até 4) e devolve os mais
-    pertinentes: artigos do ERP MEGA primeiro, depois os que têm mais palavras em comum com o ticket."""
+    """Busca artigos na Base de Conhecimento da Senior para cada termo (até 4) e junta os resultados
+    pela posição em cada busca (quem aparece no topo de várias buscas sobe), com bônus para artigos
+    do ERP MEGA e para títulos com palavras do ticket."""
     from historico import tokens
     alvo = set(tokens(contexto + " " + " ".join(termos)))
     achados = {}
-    for ordem, termo in enumerate([t for t in termos if t and t.strip()][:4]):
+    for termo in [t for t in termos if t and t.strip()][:4]:
         for tentativa in (termo, "MEGA " + termo):
             try:
                 res = _busca(tentativa, 8)
@@ -61,14 +62,13 @@ def busca_senior(termos, contexto="", max_total=6, log=print):
                 res = []
             for pos, a in enumerate(res):
                 aid = a.get("id")
-                titulo = a.get("title", "")
-                corpo = limpa_html(a.get("body", ""))
-                comuns = alvo & set(tokens(titulo + " " + corpo[:3000]))
-                nota = len(comuns) + 3 * len(alvo & set(tokens(titulo))) - pos * 0.3 - ordem * 0.5
-                if "mega" in titulo.lower():
-                    nota += 6
-                if aid not in achados or achados[aid]["nota"] < nota:
-                    achados[aid] = {"titulo": titulo, "url": a.get("html_url", ""), "trecho": corpo[:2500], "nota": nota}
+                if aid not in achados:
+                    titulo = a.get("title", "")
+                    achados[aid] = {"titulo": titulo, "url": a.get("html_url", ""),
+                                    "trecho": limpa_html(a.get("body", ""))[:2500],
+                                    "nota": (0.15 if "mega" in titulo.lower() else 0)
+                                            + 0.02 * len(alvo & set(tokens(titulo)))}
+                achados[aid]["nota"] += 1.0 / (2 + pos)
             if res:
                 break  # o termo puro já trouxe resultado; não precisa do prefixo MEGA
     melhores = sorted(achados.values(), key=lambda x: -x["nota"])[:max_total]
