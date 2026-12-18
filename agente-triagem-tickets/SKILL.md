@@ -62,7 +62,9 @@ Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 
 ## Passo 4 — Pesquisar e montar a sugestão de resposta
 
-1. **Ler os prints** do relato do cliente (até 3 imagens do `htmlDescription` e anexos de imagem) e transcrever a mensagem de erro exata. Na maioria dos chamados o erro só aparece no print.
+1. **Ler as mensagens e os prints do cliente** feitos antes de alguém da equipe responder (até 6 mensagens e 5 prints do `htmlDescription` e anexos de imagem), em ordem, e transcrever a mensagem de erro exata. Na maioria dos chamados o erro só aparece no print.
+   - Descartar a assinatura de e-mail: imagem com o mesmo link ou o mesmo conteúdo em mais de uma mensagem, e ícones pequenos (menos de 6 KB). Cortar do texto o e-mail citado ("Em sex., … escreveu:").
+   - Imagens embutidas no e-mail (`cid:`) não ficam salvas no Movidesk; se a mensagem cita um print que não chegou, a nota avisa e pede de novo.
 2. **Buscar casos parecidos no Movidesk**: tickets dos últimos 90 dias (qualquer status), comparando o relato, as respostas da equipe e as notas de IA antigas (que trazem o erro dos prints transcrito). O que a equipe já respondeu em caso igual é a fonte mais confiável.
 3. **Buscar artigos na Base de Conhecimento da Senior** com até 4 termos, do mais específico ao mais geral: a mensagem de erro exata (sem códigos do cliente), o código do erro com a palavra-chave, rotina + sintoma e o parâmetro envolvido. Os resultados são ordenados pela posição em cada busca, com prioridade para artigos do ERP MEGA. Sugerir os que tratam do erro e os que ensinam a aplicar a solução (ex.: como configurar o parâmetro indicado).
    - **Trava de produto:** em ticket do ERP Mega, só valem artigos com "MEGA" no título (e os gerais da Plataforma de Atendimento). Artigos "ERP - ..." / "ERP – ..." são do **ERP Senior** (antigo Gestão Empresarial), outro produto, e são descartados, assim como HCM, WMS, GKO etc. Se a sugestão citar tela no padrão do ERP Senior (ex.: F048FCT), ela é refeita uma vez; se insistir, a nota sai com um aviso no topo.
@@ -76,15 +78,17 @@ Encaminhado para: <analista> (<primário/substituto/menor carga>; confiança <Fo
 Outros indicados: <substituto>, <terceiro>
 
 Resumo: <cliente, o que acontece, desde quando, rotina e erro exato, inclusive o dos prints>
+Pontos do cliente: <quando houver mais de uma mensagem ou print: a sequência "Mensagem N (hh:mm): ..." e "Print N: o que mostra", com CAMINHOS, PASTAS, TELAS e MENSAGENS dos prints em caixa alta; contradições explícitas>
 Causa provável: <hipótese mais provável e por quê; cita o caso parecido quando houver>
 Atenção para a equipe: <só se o mesmo erro aparece em chamados abertos nos últimos 7 dias>
 Passo a passo para o usuário:
 <resposta pronta ao cliente, com passos concretos; no máximo 2 perguntas, só se faltar o essencial>
-Casos parecidos já resolvidos: <#ticket (cliente, data): o que resolveu>
-Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve>
+Casos parecidos já resolvidos: <no máximo 3, só se for o mesmo cenário: #ticket (cliente, data): o que resolveu>
+Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; sem artigo do ERP MEGA, só "nenhum artigo do ERP MEGA aplicável">
 ```
 
 - Sem base para a causa: escrever "causa não identificada" e pedir ao cliente só o essencial, sem checklist genérico.
+- Sem "encher linguiça": sem artigo do Mega e sem caso parecido que sirvam, a nota fica curta; nada de repetir informação entre seções.
 
 ## Passo 5 — Confirmar (fase de testes)
 
