@@ -39,24 +39,40 @@ def limpa_html(t):
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
 
 
-def busca_senior(termos, por_termo=3, max_total=4):
-    vistos, saida = set(), []
-    for termo in termos[:2]:
-        url = SENIOR + "?" + urllib.parse.urlencode({"query": termo, "locale": "pt-br", "per_page": str(por_termo)})
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept": "application/json"}), timeout=30) as r:
-                d = json.loads(r.read().decode("utf-8"))
-        except Exception:
-            continue
-        for a in d.get("results", []):
-            if a.get("id") in vistos:
-                continue
-            vistos.add(a.get("id"))
-            saida.append({"titulo": a.get("title", ""), "url": a.get("html_url", ""),
-                          "trecho": limpa_html(a.get("body", ""))[:1500]})
-            if len(saida) >= max_total:
-                return saida
-    return saida
+def _busca(termo, por_pagina):
+    url = SENIOR + "?" + urllib.parse.urlencode({"query": termo, "locale": "pt-br", "per_page": str(por_pagina)})
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "triagem-informaction"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8")).get("results", [])
+
+
+def busca_senior(termos, contexto="", max_total=6, log=print):
+    """Busca artigos na Base de Conhecimento da Senior para cada termo (até 4) e devolve os mais
+    pertinentes: artigos do ERP MEGA primeiro, depois os que têm mais palavras em comum com o ticket."""
+    from historico import tokens
+    alvo = set(tokens(contexto + " " + " ".join(termos)))
+    achados = {}
+    for ordem, termo in enumerate([t for t in termos if t and t.strip()][:4]):
+        for tentativa in (termo, "MEGA " + termo):
+            try:
+                res = _busca(tentativa, 8)
+            except Exception as e:
+                log(f"busca na Senior falhou para '{tentativa[:40]}' ({type(e).__name__})")
+                res = []
+            for pos, a in enumerate(res):
+                aid = a.get("id")
+                titulo = a.get("title", "")
+                corpo = limpa_html(a.get("body", ""))
+                comuns = alvo & set(tokens(titulo + " " + corpo[:3000]))
+                nota = len(comuns) + 3 * len(alvo & set(tokens(titulo))) - pos * 0.3 - ordem * 0.5
+                if "mega" in titulo.lower():
+                    nota += 6
+                if aid not in achados or achados[aid]["nota"] < nota:
+                    achados[aid] = {"titulo": titulo, "url": a.get("html_url", ""), "trecho": corpo[:2500], "nota": nota}
+            if res:
+                break  # o termo puro já trouxe resultado; não precisa do prefixo MEGA
+    melhores = sorted(achados.values(), key=lambda x: -x["nota"])[:max_total]
+    return [{k: v for k, v in a.items() if k != "nota"} for a in melhores]
 
 
 # ---------- prints do ticket ----------
