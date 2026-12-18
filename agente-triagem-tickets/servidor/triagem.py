@@ -13,7 +13,7 @@ Uso:  python3 triagem.py            (roda uma vez; o cron chama a cada 15 min)
 import csv, datetime as dt, html, json, os, re, sys, traceback
 
 from movidesk import Movidesk
-from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html
+from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente
 from historico import Historico, formata_casos, MARCAS_IA
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -140,16 +140,19 @@ Escreva a nota interna com a sugestão de resposta para o analista que vai atend
 (sem markdown, sem asteriscos), exatamente com estes rótulos, nesta ordem:
 
 Resumo: <2 ou 3 frases: cliente, o que acontece, desde quando, rotina e a mensagem de erro exata, inclusive a lida nos prints>
+Pontos do cliente:
+<só quando houver mais de uma mensagem ou algum print: a sequência, um item por linha, "- Mensagem N (hh:mm): o que o cliente disse ou mudou de ideia"; para cada print, "- Print N: o que mostra", destacando em CAIXA ALTA os caminhos, pastas, telas, campos e mensagens visíveis (ex.: CAMINHO /Input/Agentes). Se um print desmente o anterior (ex.: "achei a pasta" e depois "não é o lugar certo"), deixe isso explícito. Omita a seção se houver uma única mensagem sem print.>
 Causa provável: <a hipótese mais provável e por quê; se um caso parecido mostra a causa, use-a e cite o ticket>
 Atenção para a equipe: <SÓ se o mesmo erro ou cenário aparece em outros chamados abertos nos últimos 7 dias: cite-os e sugira tratar em conjunto. Sem chamado assim, OMITA a linha inteira (casos mais antigos vão só em "Casos parecidos já resolvidos")>
 Passo a passo para o usuário:
 <resposta pronta para o cliente: saudação com o primeiro nome do usuário, explicação curta e passos numerados concretos (tela, parâmetro, campo). Se faltar informação essencial, peça no máximo 2 coisas, só o que muda o diagnóstico.>
-Casos parecidos já resolvidos: <"#ticket (cliente, data): o que resolveu", um por linha; omita se nenhum servir>
-Artigos sugeridos da Senior: <até 3, os que de fato tratam deste erro ou cenário, um por linha: "título - link: o que o artigo resolve ou orienta, em uma frase"; se nenhum servir, "nenhum artigo aplicável">
+Casos parecidos já resolvidos: <no máximo 3, só os que são de fato o mesmo cenário: "#ticket (cliente, data): o que resolveu", um por linha; omita a seção se nenhum servir>
+Artigos sugeridos da Senior: <até 3 artigos do sistema do cliente que tratam deste erro ou ensinam a aplicar a solução: "título - link: o que resolve, em uma frase". Se nenhum servir, escreva só "nenhum artigo do ERP MEGA aplicável" (ou do sistema do cliente), sem explicar e sem citar artigos de outro produto>
 
 Regras:
 - A fonte mais confiável é o que a equipe já respondeu em casos parecidos (mesmo erro, mesma rotina). Use um caso só se for de fato o mesmo cenário.
-- Seja direto como um analista experiente: nada de checklist genérico nem lista de hipóteses sem base.
+- Seja direto como um analista experiente: nada de checklist genérico, lista de hipóteses sem base, repetição entre seções ou frases para preencher espaço. Sem artigo e sem caso parecido que sirvam, a nota fica curta, e tudo bem.
+- Leia todos os prints na ordem: eles mostram o que o cliente vê (caminhos, pastas, telas, mensagens). Use o que está neles; não descreva logos ou assinaturas.
 - Não invente telas, parâmetros, artigos nem números de ticket; cite só os tickets e artigos fornecidos.
 - Leia os trechos dos artigos da Senior. Sugira os que tratam deste erro E os que ensinam a fazer o que a sua solução pede (ex.: como configurar o parâmetro ou o cadastro indicado); quando um artigo traz o caminho da tela, use esses passos no "Passo a passo". Descarte só os de outro produto ou de outro assunto.
 - Se não houver base para a causa, escreva "causa não identificada" e peça ao cliente só o essencial.
@@ -180,7 +183,12 @@ def relato_inicial(t):
 
 def texto_do_ticket(t):
     acoes = relato_inicial(t)
-    desc = " ".join(limpa_html(a.get("description")) for a in acoes[:2])[:4000]
+    msgs = acoes[:6]
+    if len(msgs) == 1:
+        desc = texto_do_cliente(msgs[0].get("description"))[:4000]
+    else:
+        desc = "\n".join(f"Mensagem {n} ({str(a.get('createdDate', ''))[11:16]}): {texto_do_cliente(a.get('description'))[:1500]}"
+                         for n, a in enumerate(msgs, 1))[:5000]
     org = ""
     cl = t.get("clients") or []
     if cl:
@@ -192,7 +200,7 @@ def texto_do_ticket(t):
 
 def classificar(chave, dados, prints):
     msg = (f"LISTA DE ÁREAS:\n" + "\n".join(AREAS) + "\n\n<ticket>\n" + json.dumps(dados, ensure_ascii=False) + "\n</ticket>"
-           + (f"\n\n{len(prints)} print(s) do ticket acima." if prints else ""))
+           + (f"\n\n{len(prints) // 2} print(s) do cliente acima." if prints else ""))
     txt, uso = claude(chave, MODELO_RAPIDO, SIS_CLASS, prints + [{"type": "text", "text": msg}], max_tokens=4000)
     return json_da_resposta(txt), uso
 
@@ -243,7 +251,7 @@ def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", 
     sistema = {"MEGA": "ERP MEGA (MegaERP, da Senior)", "HCM": "Senior HCM (folha, RH, Admissão Digital)"}.get(produto, "outro sistema")
     msg = (f"Hoje é {agora_brasilia():%d/%m/%Y}.\nSistema do cliente: {sistema}.\n\n<ticket>\n{json.dumps(dados, ensure_ascii=False)}\n</ticket>"
            f"\n\nClassificação: {json.dumps(clas, ensure_ascii=False)}"
-           + (f"\n\n{len(prints)} print(s) do ticket acima." if prints else "")
+           + (f"\n\n{len(prints) // 2} print(s) do cliente acima, na ordem em que foram enviados." if prints else "")
            + f"\n\n<casos_parecidos_movidesk>\n{formata_casos(casos) or 'nenhum caso parecido encontrado'}\n</casos_parecidos_movidesk>"
            f"\n\n<artigos_senior>\n{arts}\n</artigos_senior>")
     conteudo = prints + [{"type": "text", "text": msg}]
@@ -265,7 +273,7 @@ def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", 
     return txt.strip(), uso
 
 
-ROTULOS = ("Resumo:", "Causa provável:", "Atenção para a equipe:", "Passo a passo para o usuário:",
+ROTULOS = ("Resumo:", "Pontos do cliente:", "Causa provável:", "Atenção para a equipe:", "Passo a passo para o usuário:",
            "Casos parecidos já resolvidos:", "Artigos sugeridos da Senior:", "TRIAGEM AUTOMÁTICA",
            "[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]")
 
@@ -356,7 +364,7 @@ def main():
         gravou = False
         try:
             dados = texto_do_ticket(t)
-            prints = imagens_do_ticket(relato_inicial(t)[:3], tok, log=log)
+            prints = imagens_do_ticket(relato_inicial(t)[:6], tok, log=log)
             clas, _ = classificar(chave, dados, prints)
             if clas.get("nao_suporte"):
                 log(f"#{tid} não é suporte ({dados['assunto'][:60]}); ignorado")
@@ -387,7 +395,7 @@ def main():
                 casos = hist.parecidos(" ".join([dados["assunto"], dados["descricao"], clas.get("erro_nos_prints") or "",
                                                  " ".join(clas.get("termos_busca") or [])]),
                                        dados["cliente"], excluir_id=tid, criado_ate=str(t.get("createdDate", ""))[:10] or None)
-                log(f"#{tid}: {len(prints)} print(s), {len(artigos)} artigo(s) da Senior, {len(casos)} caso(s) parecido(s): "
+                log(f"#{tid}: {len(prints) // 2} print(s), {len(artigos)} artigo(s) da Senior, {len(casos)} caso(s) parecido(s): "
                     + ", ".join(f"#{c['id']}" for c in casos))
                 sugestao, _ = montar_resposta(chave, dados, clas, artigos, casos, prints, produto, log)
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]

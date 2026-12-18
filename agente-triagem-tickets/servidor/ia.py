@@ -120,44 +120,65 @@ def _tipo_por_bytes(b):
     return ""
 
 
-def imagens_do_ticket(acoes, token, subdominio="informaction", maximo=3, log=print):
-    """Baixa até `maximo` prints das ações (imagens no texto e anexos de imagem).
-    Devolve blocos de imagem no formato da API do Claude."""
-    import base64
-    urls = []
-    for a in acoes:
+def imagens_do_ticket(acoes, token, subdominio="informaction", maximo=5, log=print):
+    """Baixa os prints das mensagens do cliente (imagens no texto e anexos de imagem).
+    Descarta ícones pequenos e imagens que se repetem em mais de uma mensagem (logo da assinatura).
+    Devolve blocos para a API do Claude: um texto "Print N (mensagem M, hh:mm)" antes de cada imagem."""
+    import base64, hashlib
+    candidatos = []  # (indice_da_mensagem, hora, url)
+    for n, a in enumerate(acoes, 1):
+        hora = str(a.get("createdDate", ""))[11:16]
         desc = str(a.get("htmlDescription") or a.get("description") or "")
         for src in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', desc, re.I):
             src = html.unescape(src)
-            if src.startswith("data:image/"):
-                urls.append(src)
-            elif src.startswith("/"):
-                urls.append(f"https://{subdominio}.movidesk.com{src}")
-            elif src.startswith("http"):
-                urls.append(src)
+            if src.startswith("/"):
+                src = f"https://{subdominio}.movidesk.com{src}"
+            if src.startswith(("http", "data:image/")):
+                candidatos.append((n, hora, src))
         for anexo in a.get("attachments") or []:
             nome = (anexo.get("fileName") or "").lower()
             if nome.endswith((".png", ".jpg", ".jpeg", ".gif", ".webp")) and anexo.get("path"):
                 p = anexo["path"]
-                urls.append(p if p.startswith("http") else
-                            f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(p)}")
-    blocos, vistos = [], set()
-    for u in urls:
-        if len(blocos) >= maximo or u in vistos:
+                candidatos.append((n, hora, p if p.startswith("http") else
+                                   f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(p)}"))
+    baixados, vistos = [], set()
+    for n, hora, u in candidatos[:20]:
+        if u in vistos:
             continue
         vistos.add(u)
         try:
             if u.startswith("data:image/"):
                 cab, b64 = u.split(",", 1)
-                tipo = cab[5:].split(";")[0]
-                dados = base64.b64decode(b64)
+                tipo, dados = cab[5:].split(";")[0], base64.b64decode(b64)
             else:
                 tipo, dados = _baixar(u)
             tipo = tipo if tipo in TIPOS_IMG else _tipo_por_bytes(dados)
-            if tipo not in TIPOS_IMG or len(dados) > MAX_BYTES or len(dados) < 2000:
-                continue
-            blocos.append({"type": "image", "source": {"type": "base64", "media_type": tipo,
-                                                       "data": base64.b64encode(dados).decode("ascii")}})
+            if tipo in TIPOS_IMG and 6000 <= len(dados) <= MAX_BYTES:
+                baixados.append((n, hora, tipo, dados, hashlib.sha1(dados).hexdigest()))
         except Exception as e:
             log(f"print não baixado ({type(e).__name__}: {str(e)[:80].replace(token, '***')})")
+    em_mensagens = {}
+    for n, _, _, _, h in baixados:
+        em_mensagens.setdefault(h, set()).add(n)
+    blocos, usados = [], set()
+    for n, hora, tipo, dados, h in baixados:
+        if h in usados or len(em_mensagens[h]) > 1:   # repetida em várias mensagens = assinatura
+            continue
+        usados.add(h)
+        k = len(usados)
+        blocos.append({"type": "text", "text": f"Print {k} (mensagem {n} do cliente, {hora}):"})
+        blocos.append({"type": "image", "source": {"type": "base64", "media_type": tipo,
+                                                   "data": base64.b64encode(dados).decode("ascii")}})
+        if k >= maximo:
+            break
     return blocos
+
+
+CITACAO = re.compile(r"(Em (seg|ter|qua|qui|sex|s[áa]b|dom)[^\n]{0,120}?escreveu:|On [^\n]{0,120}?wrote:|-{2,} ?Mensagem original|De: .{0,80}Enviad[oa]:)", re.I)
+
+
+def texto_do_cliente(desc_html):
+    """Texto de uma mensagem sem o e-mail citado abaixo dela."""
+    t = limpa_html(desc_html)
+    m = CITACAO.search(t)
+    return (t[:m.start()] if m else t).strip()
