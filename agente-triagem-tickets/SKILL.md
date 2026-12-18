@@ -1,6 +1,6 @@
 ---
 name: agente-triagem-tickets
-description: Agente de triagem de tickets do Movidesk da equipe do Vitor — classifica, pesquisa a Base da Senior, monta a sugestão de resposta, atribui o analista pela tabela de encaminhamento e avisa o cliente. Use com "Café, faz a triagem do ticket #N" ou "triagem dos tickets novos".
+description: Agente de triagem de tickets do Movidesk da equipe do Vitor — classifica, lê os prints, busca casos parecidos e artigos da Base da Senior, monta a sugestão de resposta, atribui o analista pela tabela de encaminhamento e avisa o cliente. Use com "Café, faz a triagem do ticket #N" ou "triagem dos tickets novos".
 ---
 
 # Agente de Triagem de Tickets
@@ -62,24 +62,28 @@ Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 
 ## Passo 4 — Pesquisar e montar a sugestão de resposta
 
-1. Pesquisar na Base de Conhecimento da Senior com o erro, a mensagem e a rotina do ticket.
-2. Montar a sugestão no padrão:
+1. **Ler os prints** do relato do cliente (até 3 imagens do `htmlDescription` e anexos de imagem) e transcrever a mensagem de erro exata. Na maioria dos chamados o erro só aparece no print.
+2. **Buscar casos parecidos no Movidesk**: tickets dos últimos 90 dias (qualquer status), comparando o relato, as respostas da equipe e as notas de IA antigas (que trazem o erro dos prints transcrito). O que a equipe já respondeu em caso igual é a fonte mais confiável.
+3. **Buscar artigos na Base de Conhecimento da Senior** com até 4 termos, do mais específico ao mais geral: a mensagem de erro exata (sem códigos do cliente), o código do erro com a palavra-chave, rotina + sintoma e o parâmetro envolvido. Os resultados são ordenados pela posição em cada busca, com prioridade para artigos do ERP MEGA. Sugerir os que tratam do erro e os que ensinam a aplicar a solução (ex.: como configurar o parâmetro indicado).
+4. Montar a nota no formato da tarefa antiga:
 
 ```
+[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]
 TRIAGEM AUTOMÁTICA (revisar antes de usar)
 Serviço: <serviço> [deduzido, se for o caso]  |  Tipo: <tipo>  |  Urgência: <urgência>
 Encaminhado para: <analista> (<primário/substituto/menor carga>; confiança <Forte/Moderada/Dividida>)
 Outros indicados: <substituto>, <terceiro>
 
-CAUSA PROVÁVEL: <uma ou duas frases>
-SOLUÇÃO SUGERIDA: <passos numerados>
-SCRIPT (se houver): <SQL comentado, com SELECT de conferência antes de qualquer UPDATE>
-RISCO: <baixo/médio/alto + motivo>
-RESPOSTA SUGERIDA AO CLIENTE: <texto pronto para o analista revisar>
-FONTES: <links dos artigos da Senior usados>
+Resumo: <cliente, o que acontece, desde quando, rotina e erro exato, inclusive o dos prints>
+Causa provável: <hipótese mais provável e por quê; cita o caso parecido quando houver>
+Atenção para a equipe: <só se o mesmo erro aparece em chamados abertos nos últimos 7 dias>
+Passo a passo para o usuário:
+<resposta pronta ao cliente, com passos concretos; no máximo 2 perguntas, só se faltar o essencial>
+Casos parecidos já resolvidos: <#ticket (cliente, data): o que resolveu>
+Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve>
 ```
 
-- Sem base para a causa: escrever "causa não identificada" e listar o que falta perguntar ao cliente, sem chutar.
+- Sem base para a causa: escrever "causa não identificada" e pedir ao cliente só o essencial, sem checklist genérico.
 
 ## Passo 5 — Confirmar (fase de testes)
 
