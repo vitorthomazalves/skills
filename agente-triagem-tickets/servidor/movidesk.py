@@ -42,7 +42,7 @@ class Movidesk:
     # --- leituras ---
     def tickets_novos(self, desde_iso, limite=50):
         sel = "id,subject,status,baseStatus,urgency,category,serviceFull,serviceFirstLevel,serviceSecondLevel,serviceThirdLevel,createdDate,ownerTeam"
-        exp = "owner($select=id,businessName),clients($select=businessName;$expand=organization($select=businessName)),actions($select=id,type,description,htmlDescription,createdDate;$expand=attachments,createdBy($select=businessName))"
+        exp = "owner($select=id,businessName),clients($select=businessName;$expand=organization($select=businessName)),actions($select=id,type,description,createdDate;$expand=createdBy($select=businessName))"
         filtro = f"(baseStatus eq 'New' or baseStatus eq 'InAttendance') and createdDate ge {desde_iso}"
         return self._chamar("GET", "tickets", {"$select": sel, "$expand": exp, "$filter": filtro,
                                                "$orderby": "createdDate", "$top": str(limite)}) or []

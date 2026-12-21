@@ -363,6 +363,9 @@ def main():
         tid = t["id"]
         gravou = False
         try:
+            if not so_um:
+                # a lista não traz o htmlDescription (prints); busca o ticket completo
+                t = md.ticket_completo(tid) or t
             dados = texto_do_ticket(t)
             prints = imagens_do_ticket(relato_inicial(t)[:6], tok, log=log)
             clas, _ = classificar(chave, dados, prints)
