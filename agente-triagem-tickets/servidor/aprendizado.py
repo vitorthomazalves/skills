@@ -8,6 +8,7 @@ antes de montar cada sugestão.
 
 Uso:  python3 aprendizado.py                 (rodada diária; o cron chama às 19h30 de Brasília)
       python3 aprendizado.py --dias 30 --max 80   (carga inicial com o histórico)
+      python3 aprendizado.py --dias 30 --criados-desde 2026-12-14 --max 200   (só tickets abertos a partir da data)
       python3 aprendizado.py --listar
       python3 aprendizado.py --remover N       (apaga a regra N, se estiver errada)
       python3 aprendizado.py --importar arquivo.md   (importa o aprendizados.md da tarefa antiga)
@@ -212,6 +213,7 @@ def main():
         return 0
     dias = int(sys.argv[sys.argv.index("--dias") + 1]) if "--dias" in sys.argv else 3
     maximo = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 25
+    criados_desde = sys.argv[sys.argv.index("--criados-desde") + 1] if "--criados-desde" in sys.argv else ""
 
     md = Movidesk(CFG["MOVIDESK_TOKEN"], log)
     hist = Historico(md, os.path.join(AQUI, "historico.json"), log)
@@ -223,7 +225,8 @@ def main():
     feitos = set(map(str, base["processados"]))
     candidatos = [v for v in hist.dados["tickets"].values()
                   if v.get("nota_ia") and v.get("respostas") and v.get("status") in ("Resolvido", "Fechado")
-                  and v.get("atualizado", "")[:10] >= corte and str(v["id"]) not in feitos]
+                  and v.get("atualizado", "")[:10] >= corte and str(v["id"]) not in feitos
+                  and v.get("criado", "") >= criados_desde]
     candidatos.sort(key=lambda v: v.get("atualizado", ""))
     log(f"{len(candidatos)} tickets resolvidos com sugestão da IA para revisar (últimos {dias} dias); revisando até {maximo}")
     total_novas, placar = 0, {}
