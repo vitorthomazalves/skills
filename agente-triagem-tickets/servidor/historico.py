@@ -12,6 +12,19 @@ from collections import Counter
 from ia import limpa_html
 
 DIAS = 90
+CAMPO_ISSUE = 210599            # campo "ISSUE" do Movidesk (correção da Senior que resolve o caso)
+CAMPO_CHAMADO_SENIOR = 210600   # campo "Chamado Produtora" (ticket aberto na Senior)
+
+
+def campo(t, cid):
+    """Valor de um campo personalizado do ticket (texto ou item de lista)."""
+    for c in t.get("customFieldValues") or []:
+        if str(c.get("customFieldId")) == str(cid):
+            v = c.get("value")
+            if not v and c.get("items"):
+                v = ", ".join(str(i.get("customFieldItem") or "") for i in c["items"] if i.get("customFieldItem"))
+            return str(v or "").strip()
+    return ""
 POR_PAGINA = 200
 MARCAS_IA = ("[Sugestão de resposta gerada por IA", "[Retorno da Senior registrado por IA", "TRIAGEM AUTOMÁTICA",
              "[Segunda sugestão de resposta gerada por IA", "Sua solicitação já passou pela triagem")
@@ -77,7 +90,8 @@ class Historico:
                                                   t.get("serviceFirstLevel")) if x),
                 "criado": str(t.get("createdDate", ""))[:10], "atualizado": str(t.get("lastUpdate", "")),
                 "responsavel": (t.get("owner") or {}).get("businessName") or "",
-                "relato": relato[:1500], "nota_ia": nota_ia, "respostas": respostas[-4:]}
+                "relato": relato[:1500], "nota_ia": nota_ia, "respostas": respostas[-4:],
+                "issue": campo(t, CAMPO_ISSUE)[:80], "chamado_senior": campo(t, CAMPO_CHAMADO_SENIOR)[:40]}
 
     def atualizar(self):
         agora = dt.datetime.now(dt.timezone.utc)
@@ -111,7 +125,7 @@ class Historico:
                 if str(k) != str(excluir_id) and (not criado_ate or v.get("criado", "") <= criado_ate)]
         if not base:
             return []
-        docs = {v["id"]: Counter(tokens(" ".join([v["assunto"], v["assunto"], v["relato"], v.get("nota_ia", "")]
+        docs = {v["id"]: Counter(tokens(" ".join([v["assunto"], v["assunto"], v["relato"], v.get("nota_ia", ""), v.get("issue", "")]
                                                  + [r["texto"] for r in v["respostas"]]))) for v in base}
         df = Counter()
         for c in docs.values():
@@ -140,7 +154,12 @@ def formata_casos(casos):
     blocos = []
     for c in casos:
         resp = "\n".join(f"  - {r['autor']} ({r['data']}): {r['texto']}" for r in c["respostas"]) or "  (sem resposta pública da equipe)"
-        blocos.append(f"#{c['id']} | {c['cliente']} | aberto {c['criado']} | {c['status']} | responsável {c['responsavel']}\n"
+        extra = ""
+        if c.get("issue"):
+            extra += f"ISSUE (correção da Senior que resolveu o caso): {c['issue']}\n"
+        if c.get("chamado_senior"):
+            extra += f"Chamado na Senior: #{c['chamado_senior']}\n"
+        blocos.append(f"#{c['id']} | {c['cliente']} | aberto {c['criado']} | {c['status']} | responsável {c['responsavel']}\n" + extra +
                       f"Assunto: {c['assunto']}\nServiço: {c['servico']}\nRelato: {c['relato'][:800]}\n"
                       + (f"Leitura anterior da IA (inclui o erro dos prints): {c['nota_ia'][:700]}\n" if c.get("nota_ia") else "")
                       + f"Respostas da equipe:\n{resp}")

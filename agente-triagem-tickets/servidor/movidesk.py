@@ -57,7 +57,8 @@ class Movidesk:
         """Para o histórico de casos parecidos (qualquer status)."""
         sel = "id,subject,status,createdDate,lastUpdate,serviceFirstLevel,serviceSecondLevel,serviceThirdLevel"
         exp = ("owner($select=businessName),clients($select=businessName;$expand=organization($select=businessName)),"
-               "actions($select=id,type,description,createdDate;$expand=createdBy($select=businessName))")
+               "actions($select=id,type,description,createdDate;$expand=createdBy($select=businessName)),"
+               "customFieldValues($expand=items)")
         return self._chamar("GET", "tickets", {"$select": sel, "$expand": exp, "$filter": f"lastUpdate ge {desde_iso}",
                                                "$orderby": "lastUpdate", "$top": str(top), "$skip": str(skip)}) or []
 
