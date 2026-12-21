@@ -66,7 +66,7 @@ class Historico:
     def _resumo(self, t):
         todas = sorted(t.get("actions") or [], key=lambda a: str(a.get("createdDate", "")))
         ia = [a for a in todas if any(m in str(a.get("description") or "") for m in MARCAS_IA[:4])]
-        nota_ia = limpa_html(ia[0].get("description"))[:1200] if ia else ""
+        nota_ia = " | ".join(limpa_html(x.get("description"))[:700] for x in ia[:3])[:1800]
         acoes = [a for a in todas if not any(m in str(a.get("description") or "") for m in MARCAS_IA)]
         clientes = {normaliza(c.get("businessName")) for c in (t.get("clients") or [])}
         org = ""

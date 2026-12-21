@@ -421,7 +421,8 @@ def main():
                 artigos = busca_senior(termos, " ".join([dados["assunto"], dados["descricao"][:1500],
                                                          clas.get("erro_nos_prints") or ""]), log=log, produto=produto)
                 log(f"#{tid} busca Senior {termos}: " + " | ".join(a["titulo"][:70] for a in artigos))
-                casos = hist.parecidos(" ".join([dados["assunto"], dados["descricao"], clas.get("erro_nos_prints") or "",
+                # busca de parecidos com o essencial (sem o conteúdo longo dos anexos, que dilui a semelhança)
+                casos = hist.parecidos(" ".join([dados["assunto"], dados["assunto"], dados["descricao"][:2500], clas.get("erro_nos_prints") or "",
                                                  " ".join(clas.get("termos_busca") or [])]),
                                        dados["cliente"], excluir_id=tid, criado_ate=str(t.get("createdDate", ""))[:10] or None)
                 log(f"#{tid}: {len(prints) // 2} print(s), {len(artigos)} artigo(s) da Senior, {len(casos)} caso(s) parecido(s): "
