@@ -38,7 +38,12 @@ class BaseInformAction:
             atual = self.dados["artigos"].get(aid)
             if atual and atual.get("atualizado") == it.get("updatedAt"):
                 continue
-            a = self.md._chamar("GET", f"article/{aid}") or {}
+            try:
+                a = self.md._chamar("GET", f"article/{aid}") or {}
+            except Exception as e:
+                # alguns artigos listados não abrem pela API (404); ficam só com o título e são tentados no dia seguinte
+                self.log(f"base InformAction: artigo {aid} sem conteúdo pela API ({str(e)[:60]})")
+                a, it = {}, dict(it, updatedAt=None)
             html_ = a.get("contentHtml") or ""
             self.dados["artigos"][aid] = {
                 "id": int(aid), "titulo": a.get("title") or it.get("title") or "", "slug": a.get("slug") or "",
