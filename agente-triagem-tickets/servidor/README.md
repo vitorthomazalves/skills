@@ -40,3 +40,8 @@ O `.env` e o `analistas.json` são mantidos.
 ## Trava de segurança
 
 Se uma gravação no Movidesk não conferir (nota interna ou responsável não aparecem depois do envio), o agente cria o arquivo `/opt/triagem/PAUSADO` e para de gravar. Depois de verificar o ticket citado no arquivo, apague-o para liberar: `rm /opt/triagem/PAUSADO`.
+
+## Atualização automática
+
+O cron roda `atualizar.sh` a cada 15 min (minutos 7, 22, 37 e 52): se houver commit novo no `main` do GitHub e o código compilar, ele instala (`instalar.sh`). Histórico em `/opt/triagem/atualizacao.log`. Para desligar, apague a linha `atualizar.sh` do `crontab -e`.
+
