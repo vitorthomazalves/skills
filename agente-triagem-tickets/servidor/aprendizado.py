@@ -10,6 +10,7 @@ Uso:  python3 aprendizado.py                 (rodada diária; o cron chama às 1
       python3 aprendizado.py --dias 30 --max 80   (carga inicial com o histórico)
       python3 aprendizado.py --listar
       python3 aprendizado.py --remover N       (apaga a regra N, se estiver errada)
+      python3 aprendizado.py --importar arquivo.md   (importa o aprendizados.md da tarefa antiga)
 """
 import datetime as dt, json, os, sys
 
@@ -19,7 +20,7 @@ from ia import claude, json_da_resposta, limpa_html
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQ = os.path.join(AQUI, "aprendizados.json")
 ARQ_MD = os.path.join(AQUI, "aprendizados.md")
-MAX_REGRAS = 400
+MAX_REGRAS = 4000
 TIPOS = ("causa", "caminho", "procedimento", "encaminhamento", "estilo")
 
 SIS = """Você revisa o trabalho de um agente de IA que sugere respostas para tickets de suporte do ERP Mega
@@ -75,7 +76,7 @@ def salvar(base):
         rs = [r for r in base["regras"] if r.get("tipo") == tipo]
         if rs:
             linhas += [f"## {tipo.capitalize()}", ""]
-            linhas += [f"- **{r['id']}.** {r['regra']}  _(quando: {r['quando']}; tickets {', '.join('#' + str(o) for o in r['origem'][-5:])}"
+            linhas += [f"- **{r['id']}.** {r['regra']}  _(quando: {r['quando']}; tickets {', '.join('#' + str(o) for o in r['origem'][-5:]) or 'tarefa antiga'}"
                        f"; confirmada {r.get('reforcos', 0)}x)_" for r in rs]
             linhas.append("")
     open(ARQ_MD, "w", encoding="utf-8").write("\n".join(linhas))
@@ -161,12 +162,46 @@ def aplicar(base, tid, resp):
     return novas
 
 
+def importar(base, caminho):
+    """Importa o aprendizados.md da tarefa antiga: cada linha "- ..." é uma regra pronta.
+    A seção "Formato" vira regra de estilo; o trecho antes do primeiro ": " vira o cenário."""
+    import re
+    existentes = {normaliza(r["regra"])[:200] for r in base["regras"]}
+    secao, novas = "", 0
+    for linha in open(caminho, encoding="utf-8"):
+        linha = linha.rstrip("\n")
+        if linha.startswith("## "):
+            secao = linha[3:].strip()
+            continue
+        if not linha.startswith("- "):
+            continue
+        txt = linha[2:].strip()
+        if len(txt) < 50 or normaliza(txt)[:200] in existentes:
+            continue
+        existentes.add(normaliza(txt)[:200])
+        tickets = sorted(set(int(x) for x in re.findall(r"\b(1[12]\d{4})\b", txt)))
+        corpo = re.sub(r"^\(?\d{1,2}/\d{1,2}[^)]*\)?:?\s*", "", txt)
+        m = re.search(r"(?<!ex\.): ", corpo[:220])
+        quando = corpo[:m.start()] if m else corpo[:160]
+        base["regras"].append({"id": base["proximo_id"], "regra": txt[:900], "quando": quando.strip()[:220],
+                               "tipo": "estilo" if secao == "Formato" else "procedimento",
+                               "origem": tickets[-5:], "criada": "tarefa antiga", "reforcos": 0})
+        base["proximo_id"] += 1
+        novas += 1
+    return novas
+
+
 def main():
     from triagem import CFG, MODELO_TEXTO
     from movidesk import Movidesk
     base = carregar()
     if "--listar" in sys.argv:
         print(formata(base["regras"]) or "nenhuma regra ainda")
+        return 0
+    if "--importar" in sys.argv:
+        n = importar(base, sys.argv[sys.argv.index("--importar") + 1])
+        salvar(base)
+        print(f"{n} regra(s) importada(s); {len(base['regras'])} regras na base")
         return 0
     if "--remover" in sys.argv:
         n = sys.argv[sys.argv.index("--remover") + 1]
