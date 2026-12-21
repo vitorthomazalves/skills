@@ -4,13 +4,15 @@ set -euo pipefail
 DEST=/opt/triagem
 ORIG="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$DEST"
-cp "$ORIG"/{triagem.py,movidesk.py,ia.py,historico.py,descobrir.py,encaminhamento.csv,env.exemplo} "$DEST"/
+cp "$ORIG"/{triagem.py,movidesk.py,ia.py,historico.py,aprendizado.py,descobrir.py,encaminhamento.csv,env.exemplo} "$DEST"/
 if [ ! -f "$DEST/.env" ]; then cp "$DEST/env.exemplo" "$DEST/.env"; fi
 chmod 600 "$DEST/.env"
 command -v python3 >/dev/null || { apt-get update && apt-get install -y python3; }
 # horários em UTC (Brasília = UTC-3): 7h30 e 7h45, e depois a cada 15 min das 8h às 18h45
 CMD="cd $DEST && /usr/bin/flock -n /tmp/triagem.lock /usr/bin/python3 triagem.py >> $DEST/cron.log 2>&1"
-( crontab -l 2>/dev/null | grep -v 'triagem.py' ; echo "30,45 10 * * 1-5 $CMD" ; echo "*/15 11-21 * * 1-5 $CMD" ) | crontab -
+# aprendizado: seg a sex às 19h30 de Brasília (22h30 UTC), depois da última triagem do dia
+APR="cd $DEST && /usr/bin/flock /tmp/triagem.lock /usr/bin/python3 aprendizado.py >> $DEST/cron.log 2>&1"
+( crontab -l 2>/dev/null | grep -v 'triagem.py' | grep -v 'aprendizado.py' ; echo "30,45 10 * * 1-5 $CMD" ; echo "*/15 11-21 * * 1-5 $CMD" ; echo "30 22 * * 1-5 $APR" ) | crontab -
 echo "Instalado em $DEST. Agendamento:"
-crontab -l | grep triagem.py
+crontab -l | grep -E 'triagem.py|aprendizado.py'
 echo "Próximo passo: nano $DEST/.env  (preencher MOVIDESK_TOKEN e ANTHROPIC_API_KEY)"

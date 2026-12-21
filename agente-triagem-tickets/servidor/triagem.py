@@ -15,6 +15,7 @@ import csv, datetime as dt, html, json, os, re, sys, time, traceback
 from movidesk import Movidesk
 from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente
 from historico import Historico, formata_casos, MARCAS_IA
+import aprendizado
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -151,6 +152,7 @@ Artigos sugeridos da Senior: <até 3 artigos do sistema do cliente que tratam de
 
 Regras:
 - A fonte mais confiável é o que a equipe já respondeu em casos parecidos (mesmo erro, mesma rotina). Use um caso só se for de fato o mesmo cenário.
+- Os "aprendizados da equipe" são regras tiradas da comparação entre sugestões anteriores da IA e o que os analistas de fato fizeram. Quando o cenário do ticket for o mesmo da regra, siga a regra: ela vale mais que artigo genérico e que hipótese sua. Ignore as que não se aplicam.
 - Seja direto como um analista experiente: nada de checklist genérico, lista de hipóteses sem base, repetição entre seções ou frases para preencher espaço. Sem artigo e sem caso parecido que sirvam, a nota fica curta, e tudo bem.
 - Leia todos os prints na ordem: eles mostram o que o cliente vê (caminhos, pastas, telas, mensagens). Use o que está neles; não descreva logos ou assinaturas.
 - Não invente telas, parâmetros, artigos nem números de ticket; cite só os tickets e artigos fornecidos.
@@ -246,12 +248,13 @@ def produto_do_ticket(t, clas):
     return p if p in ("MEGA", "HCM", "OUTRO") else "MEGA"
 
 
-def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", log=print):
+def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", log=print, regras=()):
     arts = "\n\n".join(f"[{i+1}] {a['titulo']}\n{a['url']}\n{a['trecho']}" for i, a in enumerate(artigos)) or "nenhum artigo encontrado"
     sistema = {"MEGA": "ERP MEGA (MegaERP, da Senior)", "HCM": "Senior HCM (folha, RH, Admissão Digital)"}.get(produto, "outro sistema")
     msg = (f"Hoje é {agora_brasilia():%d/%m/%Y}.\nSistema do cliente: {sistema}.\n\n<ticket>\n{json.dumps(dados, ensure_ascii=False)}\n</ticket>"
            f"\n\nClassificação: {json.dumps(clas, ensure_ascii=False)}"
            + (f"\n\n{len(prints) // 2} print(s) do cliente acima, na ordem em que foram enviados." if prints else "")
+           + (f"\n\n<aprendizados_da_equipe>\n{aprendizado.formata(regras)}\n</aprendizados_da_equipe>" if regras else "")
            + f"\n\n<casos_parecidos_movidesk>\n{formata_casos(casos) or 'nenhum caso parecido encontrado'}\n</casos_parecidos_movidesk>"
            f"\n\n<artigos_senior>\n{arts}\n</artigos_senior>")
     conteudo = prints + [{"type": "text", "text": msg}]
@@ -400,7 +403,11 @@ def main():
                                        dados["cliente"], excluir_id=tid, criado_ate=str(t.get("createdDate", ""))[:10] or None)
                 log(f"#{tid}: {len(prints) // 2} print(s), {len(artigos)} artigo(s) da Senior, {len(casos)} caso(s) parecido(s): "
                     + ", ".join(f"#{c['id']}" for c in casos))
-                sugestao, _ = montar_resposta(chave, dados, clas, artigos, casos, prints, produto, log)
+                regras = aprendizado.pertinentes(aprendizado.carregar(), " ".join([
+                    dados["assunto"], dados["descricao"], clas.get("erro_nos_prints") or "", " ".join(termos)]))
+                if regras:
+                    log(f"#{tid}: aprendizados usados: " + ", ".join(str(r["id"]) for r in regras))
+                sugestao, _ = montar_resposta(chave, dados, clas, artigos, casos, prints, produto, log, regras)
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]
             cab = (("" if ja_tem else "[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]\n")
                    + "TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
