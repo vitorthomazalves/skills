@@ -8,6 +8,8 @@ cp "$ORIG"/{triagem.py,movidesk.py,ia.py,historico.py,aprendizado.py,kb.py,desco
 if [ ! -f "$DEST/.env" ]; then cp "$DEST/env.exemplo" "$DEST/.env"; fi
 chmod 600 "$DEST/.env"
 command -v python3 >/dev/null || { apt-get update && apt-get install -y python3; }
+# leitura de anexos PDF (pdftotext / pdftoppm)
+command -v pdftotext >/dev/null || { apt-get update -qq && apt-get install -y -qq poppler-utils >/dev/null; }
 # horários em UTC (Brasília = UTC-3): 7h30 e 7h45, e depois a cada 15 min das 8h às 18h45
 CMD="cd $DEST && /usr/bin/flock -n /tmp/triagem.lock /usr/bin/python3 triagem.py >> $DEST/cron.log 2>&1"
 # aprendizado: seg a sex às 19h30 de Brasília (22h30 UTC), depois da última triagem do dia

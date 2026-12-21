@@ -100,11 +100,11 @@ TIPOS_IMG = {"image/png", "image/jpeg", "image/gif", "image/webp"}
 MAX_BYTES = 4_500_000
 
 
-def _baixar(url, timeout=40):
+def _baixar(url, timeout=40, limite=MAX_BYTES):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 triagem-informaction"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         tipo = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-        dados = r.read(MAX_BYTES + 1)
+        dados = r.read(limite + 1)
     return tipo, dados
 
 
@@ -207,42 +207,137 @@ def _texto_util(txt, limite=3500):
     return (cabeca + ("\n[linhas com erro]\n" + "\n".join(uteis[:25]) if uteis else ""))[:limite]
 
 
-def anexos_do_ticket(acoes, token, log=print, max_arquivos=4):
-    """Lê os anexos do relato do cliente que não são imagem.
-    Devolve (textos, imagens): textos = ["Anexo nome: conteúdo"], imagens = blocos de imagem de dentro de .docx."""
-    import base64, io, zipfile
-    textos, imagens = [], []
-    lidos = 0
+def _img_bloco(b, rotulo):
+    import base64
+    tipo = _tipo_por_bytes(b)
+    if tipo in TIPOS_IMG and 6000 <= len(b) <= MAX_BYTES:
+        return [{"type": "text", "text": rotulo},
+                {"type": "image", "source": {"type": "base64", "media_type": tipo, "data": base64.b64encode(b).decode("ascii")}}]
+    return []
+
+
+def _xlsx_texto(dados, max_linhas=60):
+    """Texto das primeiras linhas de cada aba de um .xlsx (sem bibliotecas externas)."""
+    import io, zipfile
+    z = zipfile.ZipFile(io.BytesIO(dados))
+    comp = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        xml = z.read("xl/sharedStrings.xml").decode("utf-8", "replace")
+        for si in re.findall(r"<si>(.*?)</si>", xml, re.S):
+            comp.append(html.unescape("".join(re.findall(r"<t[^>]*>(.*?)</t>", si, re.S))))
+    saida = []
+    for aba in sorted(n for n in z.namelist() if re.match(r"xl/worksheets/sheet\d+\.xml$", n))[:3]:
+        xml = z.read(aba).decode("utf-8", "replace")
+        linhas = []
+        for row in re.findall(r"<row[^>]*>(.*?)</row>", xml, re.S)[:max_linhas]:
+            vals = []
+            for c in re.findall(r"<c ([^>]*?)(?:/>|>(.*?)</c>)", row, re.S):
+                attrs, corpo = c
+                v = re.search(r"<v>(.*?)</v>", corpo or "", re.S)
+                t = re.search(r"<t[^>]*>(.*?)</t>", corpo or "", re.S)
+                if 't="s"' in attrs and v:
+                    try:
+                        vals.append(comp[int(v.group(1))])
+                    except Exception:
+                        pass
+                elif t:
+                    vals.append(html.unescape(t.group(1)))
+                elif v:
+                    vals.append(v.group(1))
+            if vals:
+                linhas.append(" | ".join(vals))
+        if linhas:
+            saida.append(f"[{aba.split('/')[-1]}]\n" + "\n".join(linhas))
+    return "\n".join(saida)
+
+
+def _pdf(dados, nome, log):
+    """Texto do PDF (pdftotext); se for digitalizado (sem texto), as 2 primeiras páginas viram imagem."""
+    import os, subprocess, tempfile, glob
+    with tempfile.TemporaryDirectory() as d:
+        arq = os.path.join(d, "a.pdf")
+        open(arq, "wb").write(dados)
+        try:
+            txt = subprocess.run(["pdftotext", "-layout", "-l", "6", arq, "-"], capture_output=True, timeout=60).stdout.decode("utf-8", "replace")
+        except FileNotFoundError:
+            log("pdftotext não instalado (apt-get install poppler-utils)")
+            return "", []
+        imgs = []
+        if len(txt.strip()) < 30:
+            subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", "1", "-l", "2", arq, os.path.join(d, "p")], capture_output=True, timeout=60)
+            for n, png in enumerate(sorted(glob.glob(os.path.join(d, "p*.png"))), 1):
+                imgs += _img_bloco(open(png, "rb").read(), f"Página {n} do anexo {nome} (PDF digitalizado):")
+        return txt, imgs
+
+
+def _processar_anexo(nome, dados, textos, imagens, log, nivel=0):
+    import io, zipfile, email
+    from email import policy
+    low = nome.lower()
+    if low.endswith((".png", ".jpg", ".jpeg", ".jfif", ".gif", ".webp")):
+        imagens += _img_bloco(dados, f"Imagem anexada ({nome}):")
+    elif low.endswith(".pdf"):
+        txt, imgs = _pdf(dados, nome, log)
+        if txt.strip():
+            textos.append(f"Anexo {nome} (PDF): {_texto_util(txt, 3500)}")
+        imagens += imgs
+    elif low.endswith((".docx", ".docm")):
+        z = zipfile.ZipFile(io.BytesIO(dados))
+        xml = z.read("word/document.xml").decode("utf-8", "replace")
+        texto = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", xml))).strip()
+        if texto:
+            textos.append(f"Anexo {nome}: {texto[:3000]}")
+        for mid in [n for n in z.namelist() if n.startswith("word/media/")][:3]:
+            imagens += _img_bloco(z.read(mid), f"Imagem dentro do anexo {nome}:")
+    elif low.endswith((".xlsx", ".xlsm")):
+        txt = _xlsx_texto(dados)
+        if txt:
+            textos.append(f"Anexo {nome} (planilha, primeiras linhas): {txt[:3500]}")
+    elif low.endswith(".eml") and nivel == 0:
+        msg = email.message_from_bytes(dados, policy=policy.default)
+        corpo = msg.get_body(preferencelist=("plain", "html"))
+        texto = corpo.get_content() if corpo else ""
+        if corpo is not None and corpo.get_content_type() == "text/html":
+            texto = limpa_html(texto)
+        cab = f"De: {msg.get('from', '')} | Data: {msg.get('date', '')} | Assunto: {msg.get('subject', '')}"
+        textos.append(f"Anexo {nome} (e-mail): {cab}\n{_texto_util(texto, 3000)}")
+        for parte in msg.iter_attachments():
+            fn = parte.get_filename() or ""
+            ct = parte.get_content_type()
+            if ct.startswith("image/") and not fn:
+                fn = "imagem." + ct.split("/")[1]
+            if fn:
+                try:
+                    _processar_anexo(fn, parte.get_payload(decode=True) or b"", textos, imagens, log, nivel + 1)
+                except Exception as e:
+                    log(f"anexo {fn} do e-mail {nome} não lido ({type(e).__name__})")
+    elif low.endswith(EXT_TEXTO):
+        try:
+            txt = dados.decode("utf-8")
+        except UnicodeDecodeError:
+            txt = dados.decode("latin-1", "replace")
+        textos.append(f"Anexo {nome}: {_texto_util(txt)}")
+    elif low.endswith((".xls", ".doc", ".bmp", ".tif", ".tiff", ".rar", ".zip", ".7z")):
+        textos.append(f"Anexo {nome}: formato não lido automaticamente; abrir manualmente se for importante.")
+
+
+LIDOS = (".pdf", ".docx", ".docm", ".xlsx", ".xlsm", ".eml", ".xls", ".doc", ".bmp", ".tif", ".tiff", ".rar", ".zip", ".7z") + EXT_TEXTO
+
+
+def anexos_do_ticket(acoes, token, log=print, max_arquivos=6):
+    """Lê os anexos do relato do cliente que não vêm como imagem no texto: PDF, Word, Excel, e-mail (.eml),
+    texto/log/json e imagens anexadas (PNG/JPG...). Devolve (textos, imagens)."""
+    textos, imagens, lidos = [], [], 0
     for a in acoes:
         for ax in a.get("attachments") or []:
             nome = ax.get("fileName") or ""
-            low = nome.lower()
-            if lidos >= max_arquivos or not ax.get("path") or not (low.endswith(".docx") or low.endswith(EXT_TEXTO)):
+            if lidos >= max_arquivos or not ax.get("path") or not nome.lower().endswith(LIDOS):
                 continue
             url = f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(ax['path'])}"
             try:
-                _, dados = _baixar(url)
+                _, dados = _baixar(url, timeout=90, limite=25_000_000)
                 lidos += 1
-                if low.endswith(".docx"):
-                    z = zipfile.ZipFile(io.BytesIO(dados))
-                    xml = z.read("word/document.xml").decode("utf-8", "replace")
-                    xml = re.sub(r"</w:p>", "\n", xml)
-                    texto = html.unescape(re.sub(r"<[^>]+>", "", xml)).strip()
-                    if texto:
-                        textos.append(f"Anexo {nome}: {texto[:3000]}")
-                    for mid in [n for n in z.namelist() if n.startswith("word/media/")][:3]:
-                        b = z.read(mid)
-                        tipo = _tipo_por_bytes(b)
-                        if tipo in TIPOS_IMG and 6000 <= len(b) <= MAX_BYTES:
-                            imagens.append({"type": "text", "text": f"Imagem dentro do anexo {nome}:"})
-                            imagens.append({"type": "image", "source": {"type": "base64", "media_type": tipo,
-                                                                        "data": base64.b64encode(b).decode("ascii")}})
-                else:
-                    try:
-                        txt = dados.decode("utf-8")
-                    except UnicodeDecodeError:
-                        txt = dados.decode("latin-1", "replace")
-                    textos.append(f"Anexo {nome}: {_texto_util(txt)}")
+                _processar_anexo(nome, dados, textos, imagens, log)
             except Exception as e:
                 log(f"anexo {nome} não lido ({type(e).__name__}: {str(e)[:60].replace(token, '***')})")
-    return textos, imagens
+    return textos, imagens[:12]
