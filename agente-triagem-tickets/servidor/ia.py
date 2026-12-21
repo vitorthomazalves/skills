@@ -187,3 +187,62 @@ def texto_do_cliente(desc_html):
     t = limpa_html(desc_html)
     m = CITACAO.search(t)
     return (t[:m.start()] if m else t).strip()
+
+
+# ---------- anexos que não são imagem (docx, txt, log, json...) ----------
+EXT_TEXTO = (".txt", ".log", ".json", ".xml", ".csv", ".sql", ".trc")
+LINHA_ERRO = re.compile(r"(erro|error|exception|ora-\d+|falha|fail|mismatch|invalid|inválid)", re.I)
+
+
+def _texto_util(txt, limite=3500):
+    """Início do arquivo + as linhas que parecem erro (traces costumam ser longos)."""
+    txt = txt.replace("\r", "")
+    cabeca = txt[:1500]
+    erros = [l.strip()[:400] for l in txt.split("\n") if LINHA_ERRO.search(l)]
+    vistos, uteis = set(), []
+    for l in erros:
+        if l not in vistos and l not in cabeca:
+            vistos.add(l)
+            uteis.append(l)
+    return (cabeca + ("\n[linhas com erro]\n" + "\n".join(uteis[:25]) if uteis else ""))[:limite]
+
+
+def anexos_do_ticket(acoes, token, log=print, max_arquivos=4):
+    """Lê os anexos do relato do cliente que não são imagem.
+    Devolve (textos, imagens): textos = ["Anexo nome: conteúdo"], imagens = blocos de imagem de dentro de .docx."""
+    import base64, io, zipfile
+    textos, imagens = [], []
+    lidos = 0
+    for a in acoes:
+        for ax in a.get("attachments") or []:
+            nome = ax.get("fileName") or ""
+            low = nome.lower()
+            if lidos >= max_arquivos or not ax.get("path") or not (low.endswith(".docx") or low.endswith(EXT_TEXTO)):
+                continue
+            url = f"https://api.movidesk.com/public/v1/storage/download?token={token}&id={urllib.parse.quote(ax['path'])}"
+            try:
+                _, dados = _baixar(url)
+                lidos += 1
+                if low.endswith(".docx"):
+                    z = zipfile.ZipFile(io.BytesIO(dados))
+                    xml = z.read("word/document.xml").decode("utf-8", "replace")
+                    xml = re.sub(r"</w:p>", "\n", xml)
+                    texto = html.unescape(re.sub(r"<[^>]+>", "", xml)).strip()
+                    if texto:
+                        textos.append(f"Anexo {nome}: {texto[:3000]}")
+                    for mid in [n for n in z.namelist() if n.startswith("word/media/")][:3]:
+                        b = z.read(mid)
+                        tipo = _tipo_por_bytes(b)
+                        if tipo in TIPOS_IMG and 6000 <= len(b) <= MAX_BYTES:
+                            imagens.append({"type": "text", "text": f"Imagem dentro do anexo {nome}:"})
+                            imagens.append({"type": "image", "source": {"type": "base64", "media_type": tipo,
+                                                                        "data": base64.b64encode(b).decode("ascii")}})
+                else:
+                    try:
+                        txt = dados.decode("utf-8")
+                    except UnicodeDecodeError:
+                        txt = dados.decode("latin-1", "replace")
+                    textos.append(f"Anexo {nome}: {_texto_util(txt)}")
+            except Exception as e:
+                log(f"anexo {nome} não lido ({type(e).__name__}: {str(e)[:60].replace(token, '***')})")
+    return textos, imagens

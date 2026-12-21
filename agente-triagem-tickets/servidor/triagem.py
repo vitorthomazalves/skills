@@ -13,7 +13,8 @@ Uso:  python3 triagem.py            (roda uma vez; o cron chama a cada 15 min)
 import csv, datetime as dt, html, json, os, re, sys, time, traceback
 
 from movidesk import Movidesk
-from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente
+from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente, anexos_do_ticket
+from historico import campo
 from historico import Historico, formata_casos, MARCAS_IA
 import aprendizado
 from kb import BaseInformAction, html_para_copiar
@@ -199,6 +200,9 @@ def texto_do_ticket(t):
     cl = t.get("clients") or []
     if cl:
         org = ((cl[0].get("organization") or {}).get("businessName")) or cl[0].get("businessName") or ""
+    erro_campo = campo(t, 253034)   # campo do ticket com a mensagem de erro, quando o cliente preenche
+    if erro_campo:
+        desc = f"Mensagem de erro (campo do ticket): {erro_campo}\n" + desc
     return {"id": t["id"], "assunto": t.get("subject") or "", "descricao": desc, "cliente": org,
             "servico": " › ".join(servico_do_ticket(t)), "urgencia": t.get("urgency") or "",
             "categoria": t.get("category") or ""}
@@ -383,6 +387,13 @@ def main():
                 t = md.ticket_completo(tid) or t
             dados = texto_do_ticket(t)
             prints = imagens_do_ticket(relato_inicial(t)[:6], tok, log=log)
+            textos_anexos, imgs_anexos = anexos_do_ticket(relato_inicial(t)[:6], tok, log=log)
+            if textos_anexos:
+                dados["descricao"] += "\n\n" + "\n\n".join(textos_anexos)
+                dados["descricao"] = dados["descricao"][:9000]
+            prints = (prints + imgs_anexos)[:12]
+            if textos_anexos or imgs_anexos:
+                log(f"#{tid}: anexos lidos: {len(textos_anexos)} texto(s), {len(imgs_anexos) // 2} imagem(ns) de docx")
             clas, _ = classificar(chave, dados, prints)
             if clas.get("nao_suporte"):
                 log(f"#{tid} não é suporte ({dados['assunto'][:60]}); ignorado")

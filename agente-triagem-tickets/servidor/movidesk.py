@@ -50,7 +50,7 @@ class Movidesk:
     def ticket_completo(self, tid):
         """Um ticket com tudo o que a triagem usa (para --ticket N, de qualquer status)."""
         sel = "id,subject,status,baseStatus,urgency,category,serviceFull,serviceFirstLevel,serviceSecondLevel,serviceThirdLevel,createdDate,ownerTeam"
-        exp = "owner($select=id,businessName),clients($select=businessName;$expand=organization($select=businessName)),actions($select=id,type,description,htmlDescription,createdDate;$expand=attachments,createdBy($select=businessName))"
+        exp = "owner($select=id,businessName),clients($select=businessName;$expand=organization($select=businessName)),actions($select=id,type,description,htmlDescription,createdDate;$expand=attachments,createdBy($select=businessName)),customFieldValues($expand=items)"
         return self._chamar("GET", "tickets", {"id": str(tid), "$select": sel, "$expand": exp})
 
     def tickets_atualizados(self, desde_iso, top, skip):
