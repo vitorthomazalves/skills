@@ -96,6 +96,7 @@ Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; se
 - **Uso:** antes de cada sugestão, a triagem busca as regras do mesmo cenário (erro, código, rotina) e as passa ao modelo como "aprendizados da equipe", que valem mais que artigo genérico. O log registra quais regras foram usadas.
 - **Base:** `aprendizados.json` no servidor, com uma versão legível em `aprendizados.md`. Regra errada: `python3 aprendizado.py --remover N`. Listar: `--listar`.
 - Regras sem nomes de pessoas, telefones ou e-mails.
+- **Base inicial:** em 21/12/2026 foram importadas as 1.626 regras do `chamados/aprendizados.md` da tarefa antiga (`--importar arquivo.md`) e revisados os tickets abertos desde 14/12 (`--criados-desde 2026-12-14`).
 
 ## Passo 5 — Confirmar (fase de testes)
 
