@@ -16,6 +16,7 @@ from movidesk import Movidesk
 from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente
 from historico import Historico, formata_casos, MARCAS_IA
 import aprendizado
+from kb import BaseInformAction, html_para_copiar
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -148,10 +149,12 @@ Atenção para a equipe: <SÓ se o mesmo erro ou cenário aparece em outros cham
 Passo a passo para o usuário:
 <resposta pronta para o cliente: saudação com o primeiro nome do usuário, explicação curta e passos numerados concretos (tela, parâmetro, campo). Se faltar informação essencial, peça no máximo 2 coisas, só o que muda o diagnóstico.>
 Casos parecidos já resolvidos: <no máximo 3, só os que são de fato o mesmo cenário: "#ticket (cliente, data): o que resolveu", um por linha; omita a seção se nenhum servir>
+Artigo da base InformAction: <só se um artigo da base InformAction trata exatamente deste cenário: "título - link", um por linha; senão omita a linha>
 Artigos sugeridos da Senior: <até 3 artigos do sistema do cliente que tratam deste erro ou ensinam a aplicar a solução: "título - link: o que resolve, em uma frase". Se nenhum servir, escreva só "nenhum artigo do ERP MEGA aplicável" (ou do sistema do cliente), sem explicar e sem citar artigos de outro produto>
 
 Regras:
 - A fonte mais confiável é o que a equipe já respondeu em casos parecidos (mesmo erro, mesma rotina). Use um caso só se for de fato o mesmo cenário.
+- A base InformAction é a base de conhecimento da própria equipe. Quando um artigo dela trata exatamente do cenário do ticket, ele é a resposta: no "Passo a passo para o usuário", siga o procedimento do artigo fielmente (pode copiar o texto dele), cite o link e não invente passos além dele. Ele prevalece sobre os artigos da Senior. Se nenhum artigo da base InformAction for do mesmo cenário, ignore-os.
 - Os "aprendizados da equipe" são regras tiradas da comparação entre sugestões anteriores da IA e o que os analistas de fato fizeram. Quando o cenário do ticket for o mesmo da regra, siga a regra: ela vale mais que artigo genérico e que hipótese sua. Ignore as que não se aplicam.
 - Seja direto como um analista experiente: nada de checklist genérico, lista de hipóteses sem base, repetição entre seções ou frases para preencher espaço. Sem artigo e sem caso parecido que sirvam, a nota fica curta, e tudo bem.
 - Leia todos os prints na ordem: eles mostram o que o cliente vê (caminhos, pastas, telas, mensagens). Use o que está neles; não descreva logos ou assinaturas.
@@ -248,12 +251,13 @@ def produto_do_ticket(t, clas):
     return p if p in ("MEGA", "HCM", "OUTRO") else "MEGA"
 
 
-def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", log=print, regras=()):
+def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", log=print, regras=(), base_ia=""):
     arts = "\n\n".join(f"[{i+1}] {a['titulo']}\n{a['url']}\n{a['trecho']}" for i, a in enumerate(artigos)) or "nenhum artigo encontrado"
     sistema = {"MEGA": "ERP MEGA (MegaERP, da Senior)", "HCM": "Senior HCM (folha, RH, Admissão Digital)"}.get(produto, "outro sistema")
     msg = (f"Hoje é {agora_brasilia():%d/%m/%Y}.\nSistema do cliente: {sistema}.\n\n<ticket>\n{json.dumps(dados, ensure_ascii=False)}\n</ticket>"
            f"\n\nClassificação: {json.dumps(clas, ensure_ascii=False)}"
            + (f"\n\n{len(prints) // 2} print(s) do cliente acima, na ordem em que foram enviados." if prints else "")
+           + (f"\n\n<base_informaction>\n{base_ia}\n</base_informaction>" if base_ia else "")
            + (f"\n\n<aprendizados_da_equipe>\n{aprendizado.formata(regras)}\n</aprendizados_da_equipe>" if regras else "")
            + f"\n\n<casos_parecidos_movidesk>\n{formata_casos(casos) or 'nenhum caso parecido encontrado'}\n</casos_parecidos_movidesk>"
            f"\n\n<artigos_senior>\n{arts}\n</artigos_senior>")
@@ -277,7 +281,7 @@ def montar_resposta(chave, dados, clas, artigos, casos, prints, produto="MEGA", 
 
 
 ROTULOS = ("Resumo:", "Pontos do cliente:", "Causa provável:", "Atenção para a equipe:", "Passo a passo para o usuário:",
-           "Casos parecidos já resolvidos:", "Artigos sugeridos da Senior:", "TRIAGEM AUTOMÁTICA",
+           "Casos parecidos já resolvidos:", "Artigo da base InformAction:", "Artigos sugeridos da Senior:", "TRIAGEM AUTOMÁTICA",
            "[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]")
 
 
@@ -344,6 +348,12 @@ def main():
     log(f"{len(tickets)} tickets novos na janela; {len(fila)} para triar")
 
     hist = Historico(md, os.path.join(AQUI, "historico.json"), log)
+    base_kb = BaseInformAction(md, os.path.join(AQUI, "kb.json"), log)
+    if fila:
+        try:
+            base_kb.atualizar()
+        except Exception as e:
+            log(f"base InformAction não atualizada ({e}); seguindo com o que há")
     if fila:
         try:
             hist.atualizar()
@@ -365,6 +375,7 @@ def main():
     for t in fila:
         tid = t["id"]
         gravou = False
+        anexo_html = ""
         try:
             if not so_um:
                 # a lista não traz o htmlDescription (prints); busca o ticket completo
@@ -407,7 +418,22 @@ def main():
                     dados["assunto"], dados["descricao"], clas.get("erro_nos_prints") or "", " ".join(termos)]))
                 if regras:
                     log(f"#{tid}: aprendizados usados: " + ", ".join(str(r["id"]) for r in regras))
-                sugestao, _ = montar_resposta(chave, dados, clas, artigos, casos, prints, produto, log, regras)
+                artigos_ia = base_kb.pertinentes(" ".join([dados["assunto"], dados["descricao"], clas.get("erro_nos_prints") or "",
+                                                           " ".join(termos)]))
+                if artigos_ia:
+                    log(f"#{tid}: base InformAction candidatos: " + ", ".join(f"{a['id']} {a['titulo'][:40]}" for a in artigos_ia))
+                sugestao, _ = montar_resposta(chave, dados, clas, artigos, casos, prints, produto, log, regras,
+                                              base_kb.formata(artigos_ia))
+                # Ctrl+C / Ctrl+V: se a sugestão adotou um artigo da base InformAction, anexa o conteúdo dele
+                for a in artigos_ia:
+                    if f"kb/article/{a['id']}" in sugestao:
+                        h = html_para_copiar(a.get("html"))
+                        if h:
+                            anexo_html = (f"<br><br><hr><p><b>Conteúdo do artigo \"{html.escape(a['titulo'])}\" para copiar e colar ao cliente:</b></p>" + h)
+                            log(f"#{tid}: artigo InformAction {a['id']} anexado ({len(h) // 1024} KB)")
+                        else:
+                            log(f"#{tid}: artigo InformAction {a['id']} longo demais para anexar; fica só o link")
+                        break
             outros = [n for n in ((rota or {}).get("primario"), (rota or {}).get("secundario"), (rota or {}).get("terceiro")) if n and n != nome]
             cab = (("" if ja_tem else "[Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]\n")
                    + "TRIAGEM AUTOMÁTICA (revisar antes de usar)\n"
@@ -420,7 +446,7 @@ def main():
 
             if modo == "real":
                 autor_id = analistas[AUTOR]["id"]
-                nota_acao = {"type": 1, "description": para_html(nota), "createdBy": {"id": autor_id}}
+                nota_acao = {"type": 1, "description": para_html(nota) + anexo_html, "createdBy": {"id": autor_id}}
                 if dono_atual:
                     corpo = {"actions": [nota_acao]}
                     esperadas = 1
@@ -465,7 +491,8 @@ def main():
                            else MSG_CLIENTE.format(nome=nome).replace('<br>', chr(10)))
                 with open(ARQ_RELATORIO, "a", encoding="utf-8") as f:
                     f.write(f"\n===== #{tid} | {dados['cliente']} | {dados['assunto']}\n{nota}\n"
-                            f"--- comentário público que seria enviado:\n{publico}\n")
+                            + (f"[+ conteúdo HTML do artigo anexado à nota: {len(anexo_html) // 1024} KB]\n" if anexo_html else "")
+                            + f"--- comentário público que seria enviado:\n{publico}\n")
                 log(f"#{tid} (teste) -> {nome} ({motivo}); ver relatorio_teste.txt")
             feitos.add(tid)
             erros_seguidos = 0
