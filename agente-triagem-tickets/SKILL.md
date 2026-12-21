@@ -68,7 +68,8 @@ Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 2. **Buscar casos parecidos no Movidesk**: tickets dos últimos 90 dias (qualquer status), comparando o relato, as respostas da equipe e as notas de IA antigas (que trazem o erro dos prints transcrito). O que a equipe já respondeu em caso igual é a fonte mais confiável.
 3. **Buscar artigos na Base de Conhecimento da Senior** com até 4 termos, do mais específico ao mais geral: a mensagem de erro exata (sem códigos do cliente), o código do erro com a palavra-chave, rotina + sintoma e o parâmetro envolvido. Os resultados são ordenados pela posição em cada busca, com prioridade para artigos do ERP MEGA. Sugerir os que tratam do erro e os que ensinam a aplicar a solução (ex.: como configurar o parâmetro indicado).
    - **Trava de produto:** em ticket do ERP Mega, só valem artigos com "MEGA" no título (e os gerais da Plataforma de Atendimento). Artigos "ERP - ..." / "ERP – ..." são do **ERP Senior** (antigo Gestão Empresarial), outro produto, e são descartados, assim como HCM, WMS, GKO etc. Se a sugestão citar tela no padrão do ERP Senior (ex.: F048FCT), ela é refeita uma vez; se insistir, a nota sai com um aviso no topo.
-4. Montar a nota no formato da tarefa antiga:
+4. **Buscar na base de conhecimento da própria InformAction** (artigos do Movidesk, `informaction.movidesk.com/kb`). O servidor guarda uma cópia dos artigos publicados (`kb.json`, atualizada 1x por dia). Se um artigo trata exatamente do cenário, ele é a resposta: o "Passo a passo" segue o artigo, a nota traz "Artigo da base InformAction: título - link" e, no fim, o **conteúdo do artigo (com imagens) pronto para copiar e colar** ao cliente. Prevalece sobre os artigos da Senior.
+5. Montar a nota no formato da tarefa antiga:
 
 ```
 [Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]
@@ -84,6 +85,7 @@ Atenção para a equipe: <só se o mesmo erro aparece em chamados abertos nos ú
 Passo a passo para o usuário:
 <resposta pronta ao cliente, com passos concretos; no máximo 2 perguntas, só se faltar o essencial>
 Casos parecidos já resolvidos: <no máximo 3, só se for o mesmo cenário: #ticket (cliente, data): o que resolveu>
+Artigo da base InformAction: <título - link, só se for o mesmo cenário>
 Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; sem artigo do ERP MEGA, só "nenhum artigo do ERP MEGA aplicável">
 ```
 

@@ -23,6 +23,7 @@ Para ativar de verdade: mudar `MODO=teste` para `MODO=real` no `.env`.
 | `movidesk.py` | API do Movidesk (máx. 10 chamadas/min) |
 | `ia.py` | API do Claude, busca de artigos na Base da Senior e leitura dos prints |
 | `aprendizado.py` | Aprendizado diário: compara sugestões da IA com as respostas da equipe e grava regras em aprendizados.json/.md (`--remover N`, `--listar`, carga inicial `--dias 30 --max 60`) |
+| `kb.py` | Base de conhecimento da InformAction no Movidesk: cópia local (kb.json) e busca do artigo do cenário |
 | `historico.py` | Base local dos tickets dos últimos 90 dias (historico.json) para achar casos parecidos; carga inicial: `python3 historico.py --carregar` |
 | `descobrir.py` | Descobre id e equipe de cada analista no Movidesk |
 | `encaminhamento.csv` | Tabela de encaminhamento |
