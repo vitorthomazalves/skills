@@ -90,6 +90,13 @@ Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; se
 - Sem base para a causa: escrever "causa não identificada" e pedir ao cliente só o essencial, sem checklist genérico.
 - Sem "encher linguiça": sem artigo do Mega e sem caso parecido que sirvam, a nota fica curta; nada de repetir informação entre seções.
 
+## Aprendizado (como na tarefa antiga)
+
+- **Rodada diária** (`aprendizado.py`, seg a sex às 19h30): para cada ticket resolvido ou fechado nos últimos 3 dias que teve sugestão da IA, compara a sugestão com o que os analistas de fato responderam e com o desfecho. Classifica a sugestão (sim / parcial / não) e grava até 2 regras reaproveitáveis por ticket: causa real de um erro, caminho de tela, procedimento da equipe (ex.: quando abrir chamado na Senior), encaminhamento ou estilo. Se o ticket confirma uma regra existente, ela ganha um reforço.
+- **Uso:** antes de cada sugestão, a triagem busca as regras do mesmo cenário (erro, código, rotina) e as passa ao modelo como "aprendizados da equipe", que valem mais que artigo genérico. O log registra quais regras foram usadas.
+- **Base:** `aprendizados.json` no servidor, com uma versão legível em `aprendizados.md`. Regra errada: `python3 aprendizado.py --remover N`. Listar: `--listar`.
+- Regras sem nomes de pessoas, telefones ou e-mails.
+
 ## Passo 5 — Confirmar (fase de testes)
 
 Enquanto o Vitor não liberar o modo automático, mostrar a triagem no chat (analista escolhido + nota interna) e **esperar o ok** antes de gravar. Ajustar o que ele pedir.
