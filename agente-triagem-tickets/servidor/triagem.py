@@ -10,7 +10,7 @@ Uso:  python3 triagem.py            (roda uma vez; o cron chama a cada 15 min)
       python3 triagem.py --ticket N (só um ticket, em modo teste)
       python3 triagem.py --ticket N --real (só um ticket, gravando no Movidesk)
 """
-import csv, datetime as dt, html, json, os, re, sys, traceback
+import csv, datetime as dt, html, json, os, re, sys, time, traceback
 
 from movidesk import Movidesk
 from ia import claude, json_da_resposta, busca_senior, imagens_do_ticket, limpa_html, texto_do_cliente
@@ -430,10 +430,19 @@ def main():
                     corpo, esperadas = {"actions": [nota_acao]}, 1
                 gravou = True
                 md.atualizar(tid, corpo)
-                depois = md.ticket(tid) or {}
-                n_depois = len(depois.get("actions") or [])
-                dono = (depois.get("owner") or {}).get("id")
-                if n_depois < antes + esperadas or ("owner" in corpo and dono != analistas[nome]["id"]):
+                # conferência: o Movidesk pode levar alguns segundos para refletir o PATCH;
+                # relê até 3 vezes antes de concluir que a gravação falhou
+                for tentativa in range(3):
+                    if tentativa:
+                        time.sleep(15)
+                    depois = md.ticket(tid) or {}
+                    n_depois = len(depois.get("actions") or [])
+                    dono = (depois.get("owner") or {}).get("id")
+                    ok = n_depois >= antes + esperadas and ("owner" not in corpo or dono == analistas[nome]["id"])
+                    if ok:
+                        break
+                    log(f"#{tid}: conferência {tentativa + 1}/3 ainda sem a gravação (ações {antes}->{n_depois})")
+                if not ok:
                     motivo_p = f"#{tid}: conferência falhou (ações {antes}->{n_depois}, responsável {dono})"
                     with open(ARQ_PAUSA, "w", encoding="utf-8") as f:
                         f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M} {motivo_p}\n")
