@@ -289,12 +289,35 @@ def _processar_anexo(nome, dados, textos, imagens, log, nivel=0):
             textos.append(f"Anexo {nome}: {texto[:3000]}")
         for mid in [n for n in z.namelist() if n.startswith("word/media/")][:3]:
             imagens += _img_bloco(z.read(mid), f"Imagem dentro do anexo {nome}:")
+    elif low.endswith(".xls"):
+        try:
+            import xlrd
+        except ImportError:
+            textos.append(f"Anexo {nome}: formato .xls não lido (instalar python3-xlrd); abrir manualmente.")
+        else:
+            wb = xlrd.open_workbook(file_contents=dados)
+            partes = []
+            for sh in wb.sheets()[:3]:
+                linhas = [" | ".join(str(c.value) for c in sh.row(i) if str(c.value).strip()) for i in range(min(sh.nrows, 60))]
+                linhas = [l for l in linhas if l]
+                if linhas:
+                    partes.append(f"[{sh.name}]\n" + "\n".join(linhas))
+            if partes:
+                textos.append(f"Anexo {nome} (planilha, primeiras linhas): {chr(10).join(partes)[:3500]}")
     elif low.endswith((".xlsx", ".xlsm")):
         txt = _xlsx_texto(dados)
         if txt:
             textos.append(f"Anexo {nome} (planilha, primeiras linhas): {txt[:3500]}")
-    elif low.endswith(".eml") and nivel == 0:
+    elif low.endswith(".eml") and nivel <= 1:
         msg = email.message_from_bytes(dados, policy=policy.default)
+        # alguns .eml vêm "embrulhados" (message/rfc822 dentro de message/rfc822): desembrulha
+        for _ in range(3):
+            if msg.get_content_type() != "message/rfc822":
+                break
+            interno = msg.get_payload()
+            msg = interno[0] if isinstance(interno, list) and interno else msg
+            if isinstance(interno, list) and not interno:
+                break
         corpo = msg.get_body(preferencelist=("plain", "html"))
         texto = corpo.get_content() if corpo else ""
         if corpo is not None and corpo.get_content_type() == "text/html":
@@ -317,7 +340,7 @@ def _processar_anexo(nome, dados, textos, imagens, log, nivel=0):
         except UnicodeDecodeError:
             txt = dados.decode("latin-1", "replace")
         textos.append(f"Anexo {nome}: {_texto_util(txt)}")
-    elif low.endswith((".xls", ".doc", ".bmp", ".tif", ".tiff", ".rar", ".zip", ".7z")):
+    elif low.endswith((".doc", ".bmp", ".tif", ".tiff", ".rar", ".zip", ".7z")):
         textos.append(f"Anexo {nome}: formato não lido automaticamente; abrir manualmente se for importante.")
 
 
