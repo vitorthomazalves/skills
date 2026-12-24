@@ -148,6 +148,10 @@ A tabela veio do histórico de 17/12/2025 a 16/12/2026 (11.649 tickets da equipe
 
 Responda sempre em português.
 
+## Dias sem expediente
+
+O agente (triagem e aprendizado) não roda aos sábados, domingos e nos feriados da lista `FERIADOS` do `triagem.py` (hoje 24 e 25/12/2026); dá para acrescentar dias no `.env` (`FERIADOS=2027-01-01,...`). No primeiro dia útil seguinte, a janela de busca soma 24h por dia parado, para pegar os tickets abertos nesses dias.
+
 ## Atualização do servidor
 
 O servidor se atualiza sozinho: a cada 15 min (minutos 7, 22, 37 e 52) o `atualizar.sh` confere o `main` do GitHub e, se houver commit novo que compile, roda o `instalar.sh`. Basta publicar no repositório. Histórico em `/opt/triagem/atualizacao.log`.

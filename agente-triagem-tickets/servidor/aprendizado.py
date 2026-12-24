@@ -211,6 +211,9 @@ def main():
         salvar(base)
         print(f"regra {n} removida" if len(base["regras"]) < antes else f"regra {n} não encontrada")
         return 0
+    from triagem import dia_util, agora_brasilia
+    if "--dias" not in sys.argv and not dia_util(agora_brasilia().date()):
+        return 0   # feriado: a rodada diária fica para o próximo dia útil
     dias = int(sys.argv[sys.argv.index("--dias") + 1]) if "--dias" in sys.argv else 3
     maximo = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 25
     criados_desde = sys.argv[sys.argv.index("--criados-desde") + 1] if "--criados-desde" in sys.argv else ""

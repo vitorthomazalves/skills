@@ -53,9 +53,29 @@ def agora_brasilia():
     return dt.datetime.now(ZoneInfo("America/Sao_Paulo"))
 
 
+# Dias sem expediente da equipe (além de sábado e domingo). Formato AAAA-MM-DD.
+# Também podem ser informados no .env: FERIADOS=2027-01-01,2027-02-16
+FERIADOS = {"2026-12-24", "2026-12-25"} | {d.strip() for d in CFG.get("FERIADOS", "").split(",") if d.strip()}
+
+
+def dia_util(data):
+    return data.weekday() < 5 and data.isoformat() not in FERIADOS
+
+
+def horas_de_janela(hoje=None):
+    """Janela de busca dos tickets: JANELA_HORAS + 24h por dia sem expediente logo antes de hoje,
+    para que na volta de fim de semana ou feriado os tickets desses dias também sejam triados."""
+    hoje = hoje or agora_brasilia().date()
+    extra, d = 0, hoje - dt.timedelta(days=1)
+    while not dia_util(d) and extra < 10:
+        extra += 1
+        d -= dt.timedelta(days=1)
+    return JANELA_HORAS + 24 * extra
+
+
 def em_expediente(nome, quando=None):
     quando = quando or agora_brasilia()
-    if quando.weekday() >= 5:
+    if not dia_util(quando.date()):
         return False
     ini, fim = EXPEDIENTE.get(nome, EXPEDIENTE_PADRAO)
     hm = quando.strftime("%H:%M")
@@ -319,6 +339,8 @@ def main():
         log("ERRO: rode antes 'python3 descobrir.py' para gerar analistas.json")
         return 1
 
+    if not so_um and not dia_util(agora_brasilia().date()):
+        return 0   # sábado, domingo ou feriado: sem expediente, o agente não roda
     if modo == "real" and os.path.exists(ARQ_PAUSA):
         log("agente PAUSADO (arquivo PAUSADO existe); nada foi feito. Motivo: " + open(ARQ_PAUSA, encoding="utf-8").read().strip())
         return 0
@@ -326,7 +348,7 @@ def main():
     estado = carrega_json(ARQ_ESTADO, {"processados": []})
     feitos = set(estado["processados"])
 
-    desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=JANELA_HORAS)).strftime("%Y-%m-%dT%H:%M:%S.00z")
+    desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=horas_de_janela())).strftime("%Y-%m-%dT%H:%M:%S.00z")
     if so_um:
         t1 = md.ticket_completo(so_um)
         if not t1:
