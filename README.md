@@ -12,6 +12,7 @@ Skills do Claude criadas por Vitor Alves.
 | [agente-fechamento-do-dia](agente-fechamento-do-dia/) | Agente que confere os tickets do Movidesk contra o aponta, completa o que faltou, lança as horas no PSOffice e entrega o resumo do dia. |
 | [agente-triagem-tickets](agente-triagem-tickets/) | Agente de triagem de tickets do Movidesk: classifica, pesquisa a Base da Senior, sugere a resposta, atribui o analista pela tabela de encaminhamento e avisa o cliente. |
 | [ai-saas-blueprint-enxuto](ai-saas-blueprint-enxuto/) | Planejar um SaaS com IA vendido no Brasil: modelo de cobrança, preço por valor, isolamento entre clientes (RLS), Pix/boleto e NFS-e, custo de IA por cliente, trials, limites e métricas. |
+| [customer-support-automation-enxuto](customer-support-automation-enxuto/) | Atendimento com IA para suporte B2B (Movidesk etc.): níveis de confiança (resolver, sugerir, encaminhar), base de conhecimento com dono e revisão, passagem com contexto, SLA por contrato e métricas. |
 
 ## Como instalar
 

@@ -73,8 +73,20 @@ class BaseInformAction:
         return [a for _, a in notas[:maximo]]
 
     def formata(self, artigos):
-        return "\n\n".join(f"[InformAction {a['id']}] {a['titulo']}\nLink: {self.link(a)}\n{a['texto'][:6000]}"
+        return "\n\n".join(f"[InformAction {a['id']}] {a['titulo']}\nLink: {self.link(a)}\n"
+                           f"Atualizado em: {str(a.get('atualizado') or '')[:10] or 'desconhecido'}\n{a['texto'][:6000]}"
                            for a in artigos)
+
+    @staticmethod
+    def aviso_idade(a, dias=365):
+        """Aviso para artigo sem revisão há mais de `dias` (o conteúdo pode ter ficado desatualizado)."""
+        d = str(a.get("atualizado") or "")[:10]
+        try:
+            idade = (dt.date.today() - dt.date.fromisoformat(d)).days
+        except ValueError:
+            return ""
+        return (f" (artigo sem revisão desde {d[8:10]}/{d[5:7]}/{d[:4]}: conferir se continua válido)"
+                if idade > dias else "")
 
 
 def html_para_copiar(html_, limite=45000):

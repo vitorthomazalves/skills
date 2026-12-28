@@ -77,9 +77,12 @@ Nunca atribuir a Marcus Borin, Roberto Viviani, "Consultor" ou "Suporte HCM".
 [Sugestão de resposta gerada por IA, revisar antes de enviar ao cliente]
 TRIAGEM AUTOMÁTICA (revisar antes de usar)
 Serviço: <serviço> [deduzido, se for o caso]  |  Tipo: <tipo>  |  Urgência: <urgência>
+Humor do cliente: <só se IRRITADO ou AMEAÇA de cancelamento/Procon/jurídico>
+Cliente nos últimos 30 dias: <N outro(s) chamado(s); em aberto: #id (assunto)>
 Encaminhado para: <analista> (<primário/substituto/menor carga>; confiança <Forte/Moderada/Dividida>)
 Outros indicados: <substituto>, <terceiro>
 
+Confiança da sugestão: <Alta | Média | Baixa> — <motivo>
 Resumo: <cliente, o que acontece, desde quando, rotina e erro exato, inclusive o dos prints>
 Pontos do cliente: <quando houver mais de uma mensagem ou print: a sequência "Mensagem N (hh:mm): ..." e "Print N: o que mostra", com CAMINHOS, PASTAS, TELAS e MENSAGENS dos prints em caixa alta; contradições explícitas>
 Causa provável: <hipótese mais provável e por quê; cita o caso parecido quando houver>
@@ -91,6 +94,10 @@ Artigo da base InformAction: <título - link, só se for o mesmo cenário>
 Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; sem artigo do ERP MEGA, só "nenhum artigo do ERP MEGA aplicável">
 ```
 
+- **Confiança da sugestão** (inspirada na skill customer-support-automation-enxuto): **Alta** quando há caso resolvido com o mesmo erro (ou ISSUE), artigo da base InformAction do cenário ou aprendizado da equipe que se aplica, e o ticket traz a informação necessária; **Média** com hipótese forte sem caso igual; **Baixa** quando a causa não foi identificada ou faltam dados. O analista sabe de cara o quanto pode confiar.
+- **Humor do cliente:** a classificação marca calmo / preocupado / irritado / ameaça. Irritado ou ameaça aparece no cabeçalho (ameaça pede aviso à liderança).
+- **Contexto do cliente:** o cabeçalho mostra quantos outros chamados o cliente abriu nos últimos 30 dias e quais estão em aberto.
+- **Artigo InformAction antigo:** se o artigo anexado para copiar e colar não é revisado há mais de 1 ano, a nota avisa para conferir se continua válido.
 - Sem base para a causa: escrever "causa não identificada" e pedir ao cliente só o essencial, sem checklist genérico.
 - Sem "encher linguiça": sem artigo do Mega e sem caso parecido que sirvam, a nota fica curta; nada de repetir informação entre seções.
 
@@ -98,7 +105,7 @@ Artigos sugeridos da Senior: <até 3: título - link: o que o artigo resolve; se
 
 - **Rodada diária** (`aprendizado.py`, seg a sex às 19h30): para cada ticket resolvido ou fechado nos últimos 3 dias que teve sugestão da IA, compara a sugestão com o que os analistas de fato responderam e com o desfecho. Classifica a sugestão (sim / parcial / não) e grava até 2 regras reaproveitáveis por ticket: causa real de um erro, caminho de tela, procedimento da equipe (ex.: quando abrir chamado na Senior), encaminhamento ou estilo. Se o ticket confirma uma regra existente, ela ganha um reforço.
 - **Uso:** antes de cada sugestão, a triagem busca as regras do mesmo cenário (erro, código, rotina) e as passa ao modelo como "aprendizados da equipe", que valem mais que artigo genérico. O log registra quais regras foram usadas.
-- **Base:** `aprendizados.json` no servidor, com uma versão legível em `aprendizados.md`. Regra errada: `python3 aprendizado.py --remover N`. Listar: `--listar`.
+- **Base:** `aprendizados.json` no servidor, com uma versão legível em `aprendizados.md`. A rodada também guarda a avaliação de cada sugestão com o nível de confiança declarado e registra no log e no `aprendizados.md` a **calibração dos últimos 30 dias** (ex.: "Alta: 20 avaliadas — acertou 85%"). Se "Alta" não acertar bem mais que "Média", o critério precisa de ajuste. Regra errada: `python3 aprendizado.py --remover N`. Listar: `--listar`.
 - Regras sem nomes de pessoas, telefones ou e-mails.
 - **Base inicial:** em 21/12/2026 foram importadas as 1.626 regras do `chamados/aprendizados.md` da tarefa antiga (`--importar arquivo.md`) e revisados os tickets abertos desde 14/12 (`--criados-desde 2026-12-14`).
 

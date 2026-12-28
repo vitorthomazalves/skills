@@ -73,6 +73,9 @@ def salvar(base):
     linhas = ["# Aprendizados do agente de triagem", "",
               f"Gerado em {dt.datetime.now():%d/%m/%Y %H:%M}. Para apagar uma regra errada: "
               "`python3 aprendizado.py --remover N`.", ""]
+    cal = calibracao(base)
+    if cal:
+        linhas += ["## Calibração da confiança (últimos 30 dias)", ""] + [f"- {l}" for l in cal] + [""]
     for tipo in TIPOS:
         rs = [r for r in base["regras"] if r.get("tipo") == tipo]
         if rs:
@@ -139,7 +142,32 @@ def revisar(chave, modelo, base, t):
            f"<sugestao_da_ia>\n{nota}\n</sugestao_da_ia>\n\n<linha_do_tempo>\n{tempo}\n</linha_do_tempo>\n\n"
            f"<regras_existentes>\n{formata(existentes) or 'nenhuma'}\n</regras_existentes>")
     txt, _ = claude(chave, modelo, SIS, msg, max_tokens=6000)
-    return json_da_resposta(txt)
+    resp = json_da_resposta(txt)
+    if isinstance(resp, dict):
+        import re
+        m = re.search(r"Confian[çc]a da sugest[ãa]o:\s*(Alta|M[ée]dia|Baixa)", nota, re.I)
+        resp["_confianca"] = (m.group(1).capitalize().replace("Media", "Média") if m else "sem nível")
+    return resp
+
+
+def calibracao(base, dias=30):
+    """Acerto das sugestões por nível de confiança declarado (para ver se 'Alta' acerta mesmo)."""
+    corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()
+    grupos = {}
+    for av in base.get("avaliacoes", {}).values():
+        if av.get("data", "") < corte:
+            continue
+        g = grupos.setdefault(av.get("confianca", "sem nível"), {"sim": 0, "parcial": 0, "nao": 0, "sem_base": 0})
+        g[av.get("acertou") if av.get("acertou") in g else "sem_base"] += 1
+    linhas = []
+    for nivel in ("Alta", "Média", "Baixa", "sem nível"):
+        g = grupos.get(nivel)
+        if not g:
+            continue
+        n = g["sim"] + g["parcial"] + g["nao"]
+        if n:
+            linhas.append(f"{nivel}: {n} avaliadas — acertou {100 * g['sim'] // n}%, parcial {100 * g['parcial'] // n}%, errou {100 * g['nao'] // n}%")
+    return linhas
 
 
 def aplicar(base, tid, resp):
@@ -239,6 +267,8 @@ def main():
             t = md.ticket_completo(tid)
             resp = revisar(CFG["ANTHROPIC_API_KEY"], MODELO_TEXTO, base, t) if t else None
             if resp:
+                base.setdefault("avaliacoes", {})[str(tid)] = {"acertou": resp.get("acertou"), "confianca": resp.get("_confianca"),
+                                                               "data": dt.date.today().isoformat()}
                 n = aplicar(base, tid, resp)
                 total_novas += n
                 placar[resp.get("acertou", "?")] = placar.get(resp.get("acertou", "?"), 0) + 1
@@ -248,6 +278,8 @@ def main():
         except Exception as e:
             log(f"#{tid} ERRO no aprendizado: {e}")
     log(f"fim: {total_novas} regra(s) nova(s); avaliação das sugestões: {placar}; {len(base['regras'])} regras na base")
+    for linha in calibracao(base):
+        log(f"calibração (30 dias) — {linha}")
     return 0
 
 

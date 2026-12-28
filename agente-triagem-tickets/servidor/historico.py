@@ -150,6 +150,19 @@ class Historico:
         return [v for s, v in notas[:max_casos] if s >= melhor * 0.35]
 
 
+def _do_cliente(self, cliente, dias=30, excluir_id=None):
+    cli = normaliza(cliente)
+    if not cli:
+        return []
+    corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()
+    res = [v for k, v in self.dados["tickets"].items()
+           if str(k) != str(excluir_id) and normaliza(v.get("cliente")) == cli and v.get("criado", "") >= corte]
+    return sorted(res, key=lambda v: v.get("criado", ""), reverse=True)
+
+
+Historico.do_cliente = _do_cliente
+
+
 def formata_casos(casos):
     blocos = []
     for c in casos:
