@@ -14,6 +14,8 @@ Skills do Claude criadas por Vitor Alves.
 | [ai-saas-blueprint-enxuto](ai-saas-blueprint-enxuto/) | Planejar um SaaS com IA vendido no Brasil: modelo de cobrança, preço por valor, isolamento entre clientes (RLS), Pix/boleto e NFS-e, custo de IA por cliente, trials, limites e métricas. |
 | [customer-support-automation-enxuto](customer-support-automation-enxuto/) | Atendimento com IA para suporte B2B (Movidesk etc.): níveis de confiança (resolver, sugerir, encaminhar), base de conhecimento com dono e revisão, passagem com contexto, SLA por contrato e métricas. |
 | [sql-oracle-e-postgres](sql-oracle-e-postgres/) | SQL avançado em Oracle e PostgreSQL: equivalências Oracle↔Postgres (funções, tipos, PL/SQL↔PL/pgSQL), consultas analíticas, planos de execução, índices, modelagem e migrações sem travar. |
+| [depuracao-erp-mega](depuracao-erp-mega/) | Método para investigar erro difícil no ERP Mega e em Oracle/PL-SQL até a causa raiz: reproduzir, isolar, testar hipóteses, rastrear packages e provar a correção. |
+| [agente-ia-em-producao](agente-ia-em-producao/) | Manter um agente de IA em produção confiável, medido, barato e de pé: citar ou se abster, casos de referência, custo de tokens e resiliência a falhas de API. |
 
 ## Como instalar
 
