@@ -16,6 +16,9 @@ Skills do Claude criadas por Vitor Alves.
 | [sql-oracle-e-postgres](sql-oracle-e-postgres/) | SQL avançado em Oracle e PostgreSQL: equivalências Oracle↔Postgres (funções, tipos, PL/SQL↔PL/pgSQL), consultas analíticas, planos de execução, índices, modelagem e migrações sem travar. |
 | [depuracao-erp-mega](depuracao-erp-mega/) | Método para investigar erro difícil no ERP Mega e em Oracle/PL-SQL até a causa raiz: reproduzir, isolar, testar hipóteses, rastrear packages e provar a correção. |
 | [agente-ia-em-producao](agente-ia-em-producao/) | Manter um agente de IA em produção confiável, medido, barato e de pé: citar ou se abster, casos de referência, custo de tokens e resiliência a falhas de API. |
+| [criar-servidor-mcp](criar-servidor-mcp/) | Criar servidores MCP em Python (SDK 2.x) para dar ao Claude acesso a sistemas da equipe, com Oracle dos clientes só para leitura, testes no MCP Inspector e conexão ao Claude Desktop/Code. |
+| [documentacao-informaction](documentacao-informaction/) | Documentação no padrão da equipe com os 4 modelos (Notas de Lançamento, Base de Conhecimento, API e Manual do Usuário), com modelos HTML e script que gera o PDF A4. |
+| [n8n-primeiros-passos](n8n-primeiros-passos/) | Começar com o n8n do zero: onde instalar, conceitos, primeiros fluxos com o Movidesk, credenciais, fluxo de erro e cuidados de produção. |
 
 ## Como instalar
 
