@@ -55,7 +55,7 @@ def agora_brasilia():
 
 # Dias sem expediente da equipe (além de sábado e domingo). Formato AAAA-MM-DD.
 # Também podem ser informados no .env: FERIADOS=2027-01-01,2027-02-16
-FERIADOS = {"2026-12-24", "2026-12-25"} | {d.strip() for d in CFG.get("FERIADOS", "").split(",") if d.strip()}
+FERIADOS = {"2026-12-24", "2026-12-25", "2027-01-01"} | {d.strip() for d in CFG.get("FERIADOS", "").split(",") if d.strip()}
 
 
 def dia_util(data):

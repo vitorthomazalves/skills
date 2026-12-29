@@ -9,6 +9,7 @@ antes de montar cada sugestão.
 Uso:  python3 aprendizado.py                 (rodada diária; o cron chama às 19h30 de Brasília)
       python3 aprendizado.py --dias 30 --max 80   (carga inicial com o histórico)
       python3 aprendizado.py --dias 30 --criados-desde 2026-12-14 --max 200   (só tickets abertos a partir da data)
+      python3 aprendizado.py --dias 30 --so-agente --max 200   (só tickets triados por este agente)
       python3 aprendizado.py --listar
       python3 aprendizado.py --remover N       (apaga a regra N, se estiver errada)
       python3 aprendizado.py --importar arquivo.md   (importa o aprendizados.md da tarefa antiga)
@@ -150,12 +151,27 @@ def revisar(chave, modelo, base, t):
     return resp
 
 
+def triados_pelo_agente():
+    """Ids dos tickets que a triagem processou em modo real (estado_real.json)."""
+    try:
+        return set(map(str, json.load(open(os.path.join(AQUI, "estado_real.json"), encoding="utf-8"))["processados"]))
+    except Exception as e:
+        log(f"estado_real.json não lido ({e}); sem separar os tickets do agente")
+        return set()
+
+
+def do_agente(v, triados):
+    """A sugestão avaliada é deste agente? Exclui tickets anteriores a ele e os que já tinham sugestão antiga."""
+    nota = v.get("nota_ia") or ""
+    return str(v["id"]) in triados and "TRIAGEM AUTOMÁTICA" in nota and "já registrada em nota anterior" not in nota
+
+
 def calibracao(base, dias=30):
-    """Acerto das sugestões por nível de confiança declarado (para ver se 'Alta' acerta mesmo)."""
+    """Acerto das sugestões deste agente por nível de confiança declarado (para ver se 'Alta' acerta mesmo)."""
     corte = (dt.date.today() - dt.timedelta(days=dias)).isoformat()
     grupos = {}
     for av in base.get("avaliacoes", {}).values():
-        if av.get("data", "") < corte:
+        if av.get("data", "") < corte or av.get("origem") != "agente":
             continue
         g = grupos.setdefault(av.get("confianca", "sem nível"), {"sim": 0, "parcial": 0, "nao": 0, "sem_base": 0})
         g[av.get("acertou") if av.get("acertou") in g else "sem_base"] += 1
@@ -258,9 +274,14 @@ def main():
                   if v.get("nota_ia") and v.get("respostas") and v.get("status") in ("Resolvido", "Fechado")
                   and v.get("atualizado", "")[:10] >= corte and str(v["id"]) not in feitos
                   and v.get("criado", "") >= criados_desde]
-    candidatos.sort(key=lambda v: v.get("atualizado", ""))
-    log(f"{len(candidatos)} tickets resolvidos com sugestão da IA para revisar (últimos {dias} dias); revisando até {maximo}")
-    total_novas, placar = 0, {}
+    # primeiro os triados por este agente; dentro de cada grupo, do mais antigo (perto de sair da janela) ao mais novo
+    triados = triados_pelo_agente()
+    if "--so-agente" in sys.argv:
+        candidatos = [v for v in candidatos if do_agente(v, triados)]
+    candidatos.sort(key=lambda v: (not do_agente(v, triados), v.get("atualizado", "")))
+    log(f"{len(candidatos)} tickets resolvidos com sugestão da IA para revisar (últimos {dias} dias), "
+        f"{sum(do_agente(v, triados) for v in candidatos)} deste agente; revisando até {maximo}")
+    total_novas, placar, placar_agente = 0, {}, {}
     for v in candidatos[:maximo]:
         tid = v["id"]
         try:
@@ -268,16 +289,19 @@ def main():
             resp = revisar(CFG["ANTHROPIC_API_KEY"], MODELO_TEXTO, base, t) if t else None
             if resp:
                 base.setdefault("avaliacoes", {})[str(tid)] = {"acertou": resp.get("acertou"), "confianca": resp.get("_confianca"),
+                                                               "origem": "agente" if do_agente(v, triados) else "anterior",
                                                                "data": dt.date.today().isoformat()}
                 n = aplicar(base, tid, resp)
                 total_novas += n
                 placar[resp.get("acertou", "?")] = placar.get(resp.get("acertou", "?"), 0) + 1
+                if do_agente(v, triados):
+                    placar_agente[resp.get("acertou", "?")] = placar_agente.get(resp.get("acertou", "?"), 0) + 1
                 log(f"#{tid}: {resp.get('acertou')} | {str(resp.get('comentario', ''))[:150]} | {n} regra(s) nova(s)")
             base["processados"].append(str(tid))
             salvar(base)
         except Exception as e:
             log(f"#{tid} ERRO no aprendizado: {e}")
-    log(f"fim: {total_novas} regra(s) nova(s); avaliação das sugestões: {placar}; {len(base['regras'])} regras na base")
+    log(f"fim: {total_novas} regra(s) nova(s); avaliação das sugestões: {placar}; só deste agente: {placar_agente}; {len(base['regras'])} regras na base")
     for linha in calibracao(base):
         log(f"calibração (30 dias) — {linha}")
     return 0
