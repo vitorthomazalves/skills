@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="rodape" content="[Produto] — Manual de Operação v[X.Y]">
+<title>[Guia da rotina]</title>
+<style>
+  /* MODELO 3 — MANUAL DO USUÁRIO · cor: azul · Arial */
+  :root { --cor: #1e3a8a; --cor-viva: #1d4ed8; --titulo: #0f172a; --texto: #1e293b; --cinza: #64748b; --linha: #e2e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--texto); font-size: 10pt; line-height: 1.6; }
+  .chapeu { font-size: 8pt; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-viva); margin: 0 0 4px; }
+  h1 { font-size: 18pt; color: var(--titulo); margin: 0 0 10px; }
+  .ficha { display: flex; border: 1px solid #cbd5e1; border-bottom: 3px solid var(--cor); margin-bottom: 18px; font-size: 8.5pt; }
+  .ficha div { flex: 1; padding: 6px 10px; border-right: 1px solid #cbd5e1; } .ficha div:last-child { border-right: 0; flex: .6; }
+  .ficha small { display: block; font-size: 7pt; font-weight: bold; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+  h2 { font-size: 11.5pt; color: var(--cor); border-bottom: 1px solid var(--linha); padding-bottom: 5px; margin: 18px 0 8px; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0; padding-left: 22px; } li { margin-bottom: 7px; }
+  code { font-family: 'Liberation Mono', 'Courier New', monospace; font-size: 8.5pt; background: #f1f5f9; border: 1px solid var(--linha); padding: 0 4px; border-radius: 3px; }
+  .nota { background: #eff6ff; border-left: 4px solid var(--cor-viva); padding: 10px 14px; margin-top: 16px; color: #1e40af; font-size: 9pt; }
+  .nota strong:first-child { display: block; margin-bottom: 2px; }
+  li, .nota { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <p class="chapeu">Manual do usuário final • [Produto]</p>
+  <h1>Guia de [Nome da Rotina]</h1>
+  <div class="ficha">
+    <div><small>Módulo</small>[Módulo]</div>
+    <div><small>Público-alvo</small>[Quem usa a rotina]</div>
+    <div><small>Versão do sistema</small>[X.Y]</div>
+  </div>
+
+  <h2>1. Visão Geral</h2>
+  <p>A rotina de <strong>[Nome da Rotina]</strong> permite [o que faz e para que serve, em uma ou duas frases].</p>
+
+  <h2>2. Pré-requisitos Operacionais</h2>
+  <ul>
+    <li>Possuir perfil de acesso <code>[PERFIL]</code> ou superior.</li>
+    <li>Ter [cadastro] previamente cadastrado em <strong>[Menu] &gt; [Tela]</strong>.</li>
+    <li>[Arquivo, parâmetro ou integração necessária.]</li>
+  </ul>
+
+  <h2>3. Procedimento Passo a Passo</h2>
+  <ol>
+    <li>Acesse o menu <strong>[Menu] &gt; [Submenu] &gt; [Tela]</strong>.</li>
+    <li>No filtro superior, selecione <strong>[Campo]</strong> (ex.: <em>[exemplo]</em>) e informe <strong>[Campo]</strong>.</li>
+    <li>Clique no botão <strong>[Botão]</strong> e [o que acontece na tela].</li>
+    <li>[Passo seguinte, uma ação por passo, com o nome exato dos botões e campos.]</li>
+    <li>Confira o indicador <strong>[Indicador]</strong>. Quando [condição], clique em <strong>[Finalizar]</strong>.</li>
+  </ol>
+
+  <div class="nota"><strong>Nota de Auditoria e Segurança</strong>[Consequência importante da rotina (bloqueios, estornos, quem pode desfazer) e como proceder.]</div>
+</body>
+</html>

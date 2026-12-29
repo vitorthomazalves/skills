@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="rodape" content="[Produto] • Notas de Lançamento v[X.Y.Z]">
+<title>Notas de Lançamento — Versão [X.Y.Z]</title>
+<style>
+  /* MODELO 1 — NOTAS DE LANÇAMENTO (RELEASE NOTES) · cor: índigo · títulos e texto em Georgia */
+  :root { --cor: #312e81; --cor-viva: #4338ca; --escuro: #1e1b4b; --texto: #1c1917; --cinza: #57534e; --linha: #e7e5e4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, 'Times New Roman', serif; color: var(--texto); font-size: 11pt; line-height: 1.6; }
+  .topo { border-top: 4px solid var(--cor); padding-top: 14px; border-bottom: 1px solid #d6d3d1; padding-bottom: 14px; margin-bottom: 18px; }
+  .chapeu { font-family: Arial, sans-serif; font-size: 8.5pt; font-weight: bold; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-viva); margin: 0 0 6px; }
+  h1 { font-size: 25pt; line-height: 1.15; color: var(--escuro); margin: 0 0 6px; }
+  .meta { font-family: Arial, sans-serif; font-size: 9pt; color: var(--cinza); }
+  .meta span + span::before { content: "|"; margin: 0 8px; color: #a8a29e; }
+  .resumo { font-style: italic; color: #44403c; border-left: 3px solid var(--cor-viva); padding: 2px 0 2px 16px; margin: 0 0 22px; }
+  h2 { font-family: Arial, sans-serif; font-size: 11pt; letter-spacing: .08em; text-transform: uppercase; color: var(--cor);
+       border-bottom: 1px solid var(--linha); padding-bottom: 6px; margin: 22px 0 10px; }
+  ul { margin: 0; padding-left: 20px; } li { margin-bottom: 9px; }
+  table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 9.5pt; margin-top: 4px; }
+  th { text-align: left; background: #eef2ff; color: var(--cor); border-top: 1px solid var(--cor); border-bottom: 1px solid var(--cor); padding: 8px 10px; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  td.ref { font-family: 'Liberation Mono', 'Courier New', monospace; font-weight: bold; color: var(--cor-viva); white-space: nowrap; width: 110px; }
+  li, tr { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <header class="topo">
+    <p class="chapeu">Boletim de atualização de produto • [Produto]</p>
+    <h1>Notas de Lançamento — Versão [X.Y.Z]</h1>
+    <div class="meta"><span>Data de Liberação: [DD de Mês de AAAA]</span><span>Classificação: [Atualização Funcional / Fiscal / Corretiva]</span></div>
+  </header>
+
+  <p class="resumo">[Uma ou duas frases: o que esta versão traz de mais importante para o usuário, em linguagem de negócio.]</p>
+
+  <h2>1. Novas funcionalidades (features)</h2>
+  <ul>
+    <li><strong>[Nome da funcionalidade]:</strong> [quem ganha, o que passa a fazer e onde. Ex.: tela, caminho de menu, regra].</li>
+    <li><strong>[Nome da funcionalidade]:</strong> [descrição curta e concreta, com valores e limites quando houver].</li>
+  </ul>
+
+  <h2>2. Melhorias de desempenho e usabilidade</h2>
+  <ul>
+    <li><strong>[Rotina ou relatório]:</strong> [o que melhorou, com o número medido quando houver (ex.: tempo reduzido em <strong>65%</strong>)].</li>
+  </ul>
+
+  <h2>3. Correções de estabilidade (bug fixes)</h2>
+  <table>
+    <thead><tr><th>Referência</th><th>Descrição da Correção Aplicada</th></tr></thead>
+    <tbody>
+      <tr><td class="ref">[ISSUE-0000]</td><td>[Corrigido o comportamento em que ... quando ... (cenário exato do erro).]</td></tr>
+      <tr><td class="ref">[ISSUE-0000]</td><td>[Resolvida a falha de ... no campo <em>[campo]</em> durante ...]</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

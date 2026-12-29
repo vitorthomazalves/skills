@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="rodape" content="API Reference • [nome-do-servico]">
+<meta name="rodape-fonte" content="mono">
+<title>[Nome da integração]</title>
+<style>
+  /* MODELO 4 — DOCUMENTAÇÃO DE API · cor: verde-azulado · cabeçalho escuro · detalhes em fonte mono */
+  :root { --cor: #0f766e; --cor-viva: #0d9488; --escuro: #18181b; --texto: #27272a; --cinza: #71717a; --linha: #d4d4d8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--texto); font-size: 9.5pt; line-height: 1.55; }
+  .mono, code, pre { font-family: 'Liberation Mono', 'Courier New', monospace; }
+  .topo { background: var(--escuro); color: #fff; padding: 14px 16px; margin-bottom: 16px; }
+  .topo .linha { display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: #5eead4; }
+  .topo h1 { font-size: 16pt; margin: 6px 0 10px; }
+  .topo .rota { font-size: 8pt; border: 1px solid #3f3f46; background: #27272a; padding: 6px 10px; color: #e4e4e7; }
+  .topo .rota b { color: #5eead4; margin-right: 6px; }
+  h2 { font-size: 10.5pt; letter-spacing: .05em; text-transform: uppercase; color: var(--cor); border-bottom: 1px solid var(--linha); padding-bottom: 4px; margin: 16px 0 8px; }
+  p { margin: 0 0 8px; }
+  code { font-size: 8.5pt; color: var(--cor); font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  table.spec th { width: 28%; text-align: left; background: #f4f4f5; border: 1px solid var(--linha); padding: 7px 10px; }
+  table.spec td { border: 1px solid var(--linha); padding: 7px 10px; }
+  pre { font-size: 8pt; background: #fafafa; border: 1px solid var(--linha); border-left: 3px solid var(--cor); padding: 10px 14px; margin: 0; white-space: pre-wrap; }
+  table.lista th { text-align: left; background: var(--cor); color: #fff; padding: 6px 10px; }
+  table.lista td { border-bottom: 1px solid var(--linha); padding: 6px 10px; }
+  tr, pre { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <header class="topo">
+    <div class="linha mono"><span>Serviço: [nome-do-servico]</span><span>Protocolo: [REST / JSON • autenticação]</span></div>
+    <h1>[Nome da Integração]</h1>
+    <div class="rota mono"><b>[POST]</b>[https://api.exemplo.com.br/caminho]</div>
+  </header>
+
+  <h2>1. Propósito da Integração</h2>
+  <p>[Quem chama, quando e para quê. Cite os valores de status em <code>CODIGO</code> (significado).]</p>
+
+  <h2>2. Especificação Técnica do Endpoint</h2>
+  <table class="spec">
+    <tr><th>Protocolo e Timeout</th><td>[HTTPS obrigatório. Resposta esperada e tempo limite.]</td></tr>
+    <tr><th>Content-Type</th><td><code>application/json; charset=utf-8</code></td></tr>
+    <tr><th>Autenticação / Header de Segurança</th><td><code>[Nome-Do-Header]</code> — [como é gerado e validado; nunca colocar o segredo real aqui]</td></tr>
+  </table>
+
+  <h2>3. Payload de Exemplo ([evento])</h2>
+  <pre>{
+  "event_id": "[evt_...]",
+  "event_type": "[tipo.do.evento]",
+  "created_at": "[AAAA-MM-DDThh:mm:ssZ]",
+  "data": {
+    "[campo]": "[valor de exemplo, sem dados reais de cliente]"
+  }
+}</pre>
+
+  <h2>4. Política de Retentativas (Retry Policy)</h2>
+  <p>[Quando o sistema tenta de novo (códigos de erro, tempo limite) e como.]</p>
+  <table class="lista">
+    <thead><tr><th>Tentativa</th><th>Intervalo após a Falha</th><th>Comportamento do Sistema</th></tr></thead>
+    <tbody>
+      <tr><td>[1ª Retentativa]</td><td>[intervalo]</td><td>[o que acontece]</td></tr>
+      <tr><td>[2ª Retentativa]</td><td>[intervalo]</td><td>[o que acontece]</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

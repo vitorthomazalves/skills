@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="rodape" content="Suporte Técnico [Produto] • Artigo [KB-000]">
+<title>[Título do erro]</title>
+<style>
+  /* MODELO 2 — TROUBLESHOOTING (BASE DE CONHECIMENTO) · cor: laranja · Arial */
+  :root { --cor: #c2410c; --cor-esc: #9a3412; --titulo: #431407; --texto: #1f2937; --cinza: #6b7280; --linha: #e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--texto); font-size: 10pt; line-height: 1.6; }
+  .topo { border-top: 4px solid var(--cor); background: #fff7ed; border-bottom: 1px solid #fed7aa; padding: 14px 16px 12px; margin-bottom: 20px; }
+  .chapeu { font-size: 8pt; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-esc); margin: 0 0 4px; }
+  h1 { font-size: 17pt; color: var(--titulo); margin: 0 0 10px; }
+  .ficha { display: flex; border: 1px solid #fdba74; background: #fff; font-size: 8.5pt; }
+  .ficha div { padding: 5px 12px; border-right: 1px solid #fdba74; } .ficha div:last-child { border-right: 0; }
+  .ficha code { font-family: 'Liberation Mono', 'Courier New', monospace; font-weight: bold; }
+  h2 { font-size: 11.5pt; color: var(--cor); margin: 20px 0 8px; }
+  p { margin: 0 0 8px; }
+  .erro { font-family: 'Liberation Mono', 'Courier New', monospace; font-size: 8.5pt; color: #b91c1c; background: #fef2f2;
+          border: 1px solid #fecaca; border-left: 4px solid #dc2626; padding: 10px 12px; margin: 8px 0 4px; }
+  ol { margin: 0; padding-left: 22px; } ol li { margin-bottom: 7px; } ol ul { margin-top: 6px; padding-left: 18px; list-style: circle; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; }
+  th { text-align: left; background: #374151; color: #fff; padding: 7px 10px; }
+  td { padding: 7px 10px; border: 1px solid var(--linha); }
+  td.mono, code { font-family: 'Liberation Mono', 'Courier New', monospace; font-weight: bold; }
+  li, tr, .erro { break-inside: avoid; }
+</style>
+</head>
+<body>
+  <header class="topo">
+    <p class="chapeu">Base de conhecimento • Diagnóstico e resolução</p>
+    <h1>[Erro na rotina X / sintoma em poucas palavras]</h1>
+    <div class="ficha">
+      <div><strong>Código:</strong> <code>[ERR-000 / ORA-00000 / Rejeição 000]</code></div>
+      <div><strong>Componente:</strong> [Módulo ou rotina]</div>
+      <div><strong>Severidade:</strong> [Baixa / Média / Alta]</div>
+    </div>
+  </header>
+
+  <h2>1. Sintoma Observado</h2>
+  <p>[O que o usuário estava fazendo e o que aconteceu. O processamento é interrompido e a tela exibe:]</p>
+  <div class="erro">[Mensagem de erro exata, copiada da tela]</div>
+
+  <h2>2. Causa Raiz</h2>
+  <p>[Por que acontece, em uma ou duas frases, citando os campos e cadastros envolvidos em <strong>negrito</strong>.]</p>
+
+  <h2>3. Procedimento de Resolução</h2>
+  <ol>
+    <li>Acesse o menu <strong>[Menu] &gt; [Submenu] &gt; [Tela]</strong>.</li>
+    <li>Selecione [registro] e abra a aba <strong>[Aba]</strong>.</li>
+    <li>Confira os valores do bloco <strong>[Bloco]</strong>:
+      <table>
+        <thead><tr><th>Campo de Configuração</th><th>Valor Exemplo</th><th>Critério de Verificação</th></tr></thead>
+        <tbody>
+          <tr><td><strong>[Campo]</strong></td><td class="mono">[valor]</td><td>[o que precisa ser verdade]</td></tr>
+          <tr><td><strong>[Campo]</strong></td><td class="mono">[valor]</td><td>[o que precisa ser verdade]</td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>Aplique a correção conforme o diagnóstico:
+      <ul>
+        <li><em>Cenário A ([situação]):</em> [ação].</li>
+        <li><em>Cenário B ([situação]):</em> [ação].</li>
+      </ul>
+    </li>
+    <li>Clique em <strong>Salvar</strong>, volte à tela <strong>[Tela]</strong> e clique em <strong>[Reprocessar]</strong> para confirmar.</li>
+  </ol>
+</body>
+</html>
